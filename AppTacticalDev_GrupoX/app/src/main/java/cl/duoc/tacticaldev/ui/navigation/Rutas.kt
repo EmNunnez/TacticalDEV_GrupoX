@@ -7,6 +7,7 @@ sealed class Rutas(val ruta: String) {
     data object Splash : Rutas("splash")
     data object Login : Rutas("login")
     data object Registro : Rutas("registro")
+    data object RecuperarPassword : Rutas("recuperar")
 
     // Cliente
     data object ClienteHome : Rutas("cliente")
@@ -20,6 +21,9 @@ sealed class Rutas(val ruta: String) {
 
     // Supervisor
     data object SupervisorHome : Rutas("supervisor")
+
+    // Administrador (formularios de datos maestros)
+    data object AdminHome : Rutas("administrador")
     data object FormPunto : Rutas("supervisor/punto/{id}") {
         fun crear(id: Long?) = "supervisor/punto/${id ?: 0}"
     }
@@ -31,6 +35,7 @@ sealed class Rutas(val ruta: String) {
     }
 
     // Compartidas
+    data object Perfil : Rutas("perfil")
     data object DetalleVisita : Rutas("visita/{visitaId}") {
         fun crear(visitaId: Long) = "visita/$visitaId"
     }
@@ -46,12 +51,13 @@ sealed class Rutas(val ruta: String) {
          * eso provocaba el ExceptionInInitializerError en AppNavigation.
          */
         val publicas: Set<String>
-            get() = setOf(Splash.ruta, Login.ruta, Registro.ruta)
+            get() = setOf(Splash.ruta, Login.ruta, Registro.ruta, RecuperarPassword.ruta)
 
         fun inicioPara(rol: Rol): String = when (rol) {
             Rol.CLIENTE -> ClienteHome.ruta
             Rol.OPERARIO -> OperarioHome.ruta
             Rol.SUPERVISOR -> SupervisorHome.ruta
+            Rol.ADMINISTRADOR -> AdminHome.ruta
         }
     }
 }

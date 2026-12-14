@@ -161,14 +161,14 @@ fun RegistrarVisitaScreen(operarioId: Long, solicitudId: Long, onTerminado: () -
                 s.estadoEquipoError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
 
                 // ---- Paso 3: Observaciones ----
-                OutlinedTextField(
-                    value = s.observaciones,
-                    onValueChange = vm::onObservaciones,
-                    label = { Text(if (s.estadoEquipo == EstadoEquipo.CON_FALLA) "Describa la falla *" else "Observaciones (opcional)") },
-                    isError = s.observacionesError != null,
-                    supportingText = { Text(s.observacionesError ?: "${s.observaciones.length}/500") },
-                    minLines = 3,
-                    modifier = Modifier.fillMaxWidth()
+                CampoValidado(
+                    etiqueta = if (s.estadoEquipo == EstadoEquipo.CON_FALLA) "Describa la falla *" else "Observaciones (opcional)",
+                    valor = s.observaciones,
+                    onCambio = vm::onObservaciones,
+                    error = s.observacionesError,
+                    icono = Icons.Filled.Notes,
+                    ayuda = "${s.observaciones.length}/500",
+                    lineas = 3
                 )
 
                 Button(

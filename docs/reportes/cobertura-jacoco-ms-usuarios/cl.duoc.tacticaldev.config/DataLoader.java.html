@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DataLoader.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-usuarios</a> &gt; <a href="index.source.html" class="el_package">cl.duoc.tacticaldev.config</a> &gt; <span class="el_source">DataLoader.java</span></div><h1>DataLoader.java</h1><pre class="source lang-java linenums">package cl.duoc.tacticaldev.config;
+
+import cl.duoc.tacticaldev.model.*;
+import cl.duoc.tacticaldev.repository.UsuarioRepository;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Component;
+
+/**
+ * Usuarios FICTICIOS de ms-usuarios (los puntos, equipos y solicitudes los carga ms-operaciones).
+ * Datos de demostración (el caso prohíbe datos reales). Se insertan solo si la tabla está vacía.
+ */
+@Component
+@Order(1)
+public class DataLoader implements CommandLineRunner {
+
+    private final UsuarioRepository usuarioRepo;
+    private final BCryptPasswordEncoder encoder;
+
+<span class="nc" id="L21">    public DataLoader(UsuarioRepository usuarioRepo, BCryptPasswordEncoder encoder) {</span>
+<span class="nc" id="L22">        this.usuarioRepo = usuarioRepo;</span>
+<span class="nc" id="L23">        this.encoder = encoder;</span>
+<span class="nc" id="L24">    }</span>
+
+    @Override
+    public void run(String... args) {
+        // El administrador se crea también en una base que ya tenía datos (versión anterior sin ese rol)
+<span class="nc bnc" id="L29" title="All 2 branches missed.">        if (!usuarioRepo.existsByEmailIgnoreCase(&quot;admin@tacticaldev.cl&quot;)) {</span>
+<span class="nc" id="L30">            usuario(&quot;Andrea Administradora&quot;, &quot;admin@tacticaldev.cl&quot;, &quot;Admin1234&quot;, Rol.ADMINISTRADOR, null);</span>
+        }
+<span class="nc bnc" id="L32" title="All 2 branches missed.">        if (usuarioRepo.count() &gt; 1) return;</span>
+
+        // ---------- Usuarios (4 roles) ----------
+<span class="nc" id="L35">        usuario(&quot;Sofía Supervisora&quot;, &quot;supervisor@tacticaldev.cl&quot;, &quot;Super1234&quot;, Rol.SUPERVISOR, null);</span>
+<span class="nc" id="L36">        usuario(&quot;Tomás Técnico&quot;, &quot;tecnico@tacticaldev.cl&quot;, &quot;Opera1234&quot;, Rol.OPERARIO, TipoOperario.TECNICO);</span>
+<span class="nc" id="L37">        usuario(&quot;Valentina Vendedora&quot;, &quot;vendedor@tacticaldev.cl&quot;, &quot;Opera1234&quot;, Rol.OPERARIO, TipoOperario.VENDEDOR);</span>
+<span class="nc" id="L38">        usuario(&quot;Tito Transportista&quot;, &quot;transportista@tacticaldev.cl&quot;, &quot;Opera1234&quot;, Rol.OPERARIO, TipoOperario.TRANSPORTISTA);</span>
+<span class="nc" id="L39">        usuario(&quot;Minimarket Don Pepe&quot;, &quot;cliente@minimarket.cl&quot;, &quot;Cliente1234&quot;, Rol.CLIENTE, null);</span>
+<span class="nc" id="L40">        usuario(&quot;Almacén La Esquina&quot;, &quot;cliente2@minimarket.cl&quot;, &quot;Cliente1234&quot;, Rol.CLIENTE, null);</span>
+<span class="nc" id="L41">    }</span>
+
+    private Usuario usuario(String nombre, String email, String pass, Rol rol, TipoOperario tipo) {
+<span class="nc" id="L44">        Usuario u = new Usuario();</span>
+<span class="nc" id="L45">        u.setNombre(nombre);</span>
+<span class="nc" id="L46">        u.setEmail(email);</span>
+<span class="nc" id="L47">        u.setPasswordHash(encoder.encode(pass));</span>
+<span class="nc" id="L48">        u.setTelefono(&quot;+56900000000&quot;);</span>
+<span class="nc" id="L49">        u.setRol(rol);</span>
+<span class="nc" id="L50">        u.setTipoOperario(tipo);</span>
+<span class="nc" id="L51">        return usuarioRepo.save(u);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

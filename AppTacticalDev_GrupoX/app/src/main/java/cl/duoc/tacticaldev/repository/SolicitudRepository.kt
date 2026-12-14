@@ -2,7 +2,7 @@ package cl.duoc.tacticaldev.repository
 
 import cl.duoc.tacticaldev.data.model.*
 import cl.duoc.tacticaldev.data.remote.ApiOperaciones
-import cl.duoc.tacticaldev.util.SinConexionException
+import cl.duoc.tacticaldev.util.AppException
 import cl.duoc.tacticaldev.util.safeCall
 import cl.duoc.tacticaldev.util.safeCallSinCuerpo
 
@@ -25,7 +25,7 @@ class SolicitudRepository(private val api: ApiOperaciones) {
     suspend fun obtener(id: Long): Result<Solicitud> {
         val r = safeCall { api.obtenerSolicitud(id) }.onSuccess { cache[id] = it }
         val enCache = cache[id]
-        return if (r.exceptionOrNull() is SinConexionException && enCache != null) Result.success(enCache) else r
+        return if ((r.exceptionOrNull() as? AppException)?.reintentable == true && enCache != null) Result.success(enCache) else r
     }
 
     suspend fun crear(req: SolicitudRequest): Result<Solicitud> = safeCall { api.crearSolicitud(req) }

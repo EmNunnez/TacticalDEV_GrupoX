@@ -33,3 +33,14 @@ data class Sesion(
 
 /** Formato de error que devuelven los microservicios: {"mensaje": "..."} */
 data class ErrorResponse(val mensaje: String?)
+
+/** Recuperar contraseña: correo + teléfono registrados y la nueva contraseña. */
+data class RecuperarPasswordRequest(val email: String, val telefono: String, val nuevaPassword: String)
+
+/** Datos que el usuario puede cambiar de su propio perfil. */
+data class PerfilRequest(val nombre: String, val telefono: String)
+
+data class CambioPasswordRequest(val actual: String, val nueva: String)
+
+/** Respuesta de confirmación del backend: {"mensaje": "..."} */
+data class MensajeResponse(val mensaje: String?)

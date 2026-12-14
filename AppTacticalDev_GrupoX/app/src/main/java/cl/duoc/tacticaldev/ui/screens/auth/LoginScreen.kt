@@ -21,12 +21,14 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cl.duoc.tacticaldev.ui.components.CampoValidado
+import cl.duoc.tacticaldev.ui.components.LogoTacticalDev
 import cl.duoc.tacticaldev.ui.tacticalViewModel
 import cl.duoc.tacticaldev.viewmodel.LoginUiState
 import cl.duoc.tacticaldev.viewmodel.LoginViewModel
 
 @Composable
-fun LoginScreen(onIrRegistro: () -> Unit) {
+fun LoginScreen(onIrRegistro: () -> Unit, onRecuperar: () -> Unit = {}) {
     val vm = tacticalViewModel { LoginViewModel(it.authRepository) }
     val estado by vm.estado.collectAsStateWithLifecycle()
     LoginContenido(
@@ -34,7 +36,8 @@ fun LoginScreen(onIrRegistro: () -> Unit) {
         onEmail = vm::onEmailChange,
         onPassword = vm::onPasswordChange,
         onLogin = vm::login,
-        onIrRegistro = onIrRegistro
+        onIrRegistro = onIrRegistro,
+        onRecuperar = onRecuperar
     )
 }
 
@@ -45,9 +48,9 @@ fun LoginContenido(
     onEmail: (String) -> Unit,
     onPassword: (String) -> Unit,
     onLogin: () -> Unit,
-    onIrRegistro: () -> Unit
+    onIrRegistro: () -> Unit,
+    onRecuperar: () -> Unit = {}
 ) {
-    var verPassword by remember { mutableStateOf(false) }
 
     Scaffold { padding ->
         // widthIn limita el ancho en tablets / horizontal (adaptabilidad)
@@ -61,39 +64,33 @@ fun LoginContenido(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(Modifier.height(24.dp))
-                Icon(Icons.Filled.AcUnit, null, Modifier.size(72.dp), tint = MaterialTheme.colorScheme.primary)
+                LogoTacticalDev(tamano = 96.dp)
                 Text("TacticalDEV", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text("Visitas verificadas con foto + GPS", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(32.dp))
 
-                OutlinedTextField(
-                    value = estado.email,
-                    onValueChange = onEmail,
-                    label = { Text("Correo") },
-                    leadingIcon = { Icon(Icons.Filled.Email, null) },
-                    isError = estado.emailError != null,
-                    supportingText = estado.emailError?.let { { Text(it) } },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                    modifier = Modifier.fillMaxWidth().testTag("campoEmail")
+                CampoValidado(
+                    etiqueta = "Correo",
+                    valor = estado.email,
+                    onCambio = onEmail,
+                    error = estado.emailError,
+                    icono = Icons.Filled.Email,
+                    teclado = KeyboardType.Email,
+                    tag = "campoEmail"
                 )
-                OutlinedTextField(
-                    value = estado.password,
-                    onValueChange = onPassword,
-                    label = { Text("Contraseña") },
-                    leadingIcon = { Icon(Icons.Filled.Lock, null) },
-                    trailingIcon = {
-                        IconButton(onClick = { verPassword = !verPassword }) {
-                            Icon(if (verPassword) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, "Mostrar contraseña")
-                        }
-                    },
-                    visualTransformation = if (verPassword) VisualTransformation.None else PasswordVisualTransformation(),
-                    isError = estado.passwordError != null,
-                    supportingText = estado.passwordError?.let { { Text(it) } },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    modifier = Modifier.fillMaxWidth().testTag("campoPassword")
+                CampoValidado(
+                    etiqueta = "Contraseña",
+                    valor = estado.password,
+                    onCambio = onPassword,
+                    error = estado.passwordError,
+                    icono = Icons.Filled.Lock,
+                    teclado = KeyboardType.Password,
+                    esPassword = true,
+                    tag = "campoPassword"
                 )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onRecuperar) { Text("¿Olvidaste tu contraseña?") }
+                }
 
                 AnimatedVisibility(visible = estado.error != null) {
                     Card(
@@ -134,6 +131,7 @@ private fun CuentasDemo(onElegir: (String, String) -> Unit) {
             Text("Cuentas de prueba (datos ficticios)", style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(4.dp))
             val cuentas = listOf(
+                Triple("Admin", "admin@tacticaldev.cl", "Admin1234"),
                 Triple("Supervisor", "supervisor@tacticaldev.cl", "Super1234"),
                 Triple("Técnico", "tecnico@tacticaldev.cl", "Opera1234"),
                 Triple("Vendedor", "vendedor@tacticaldev.cl", "Opera1234"),

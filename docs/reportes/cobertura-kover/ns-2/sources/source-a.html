@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>app Coverage Report > EstadoValidacion</title>
+  <title>app Coverage Report > EstadoSolicitud</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,7 +22,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     <a href="../index.html">cl.duoc.tacticaldev.data.model</a>
 </div>
 
-<h1>Coverage Summary for Class: EstadoValidacion (cl.duoc.tacticaldev.data.model)</h1>
+<h1>Coverage Summary for Class: EstadoSolicitud (cl.duoc.tacticaldev.data.model)</h1>
 
 <table class="coverageStats">
 <tr>
@@ -49,7 +49,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 </th>
 </tr>
 <tr>
-  <td class="name">EstadoValidacion</td>
+  <td class="name">EstadoSolicitud</td>
 <td class="coverageStat">
   <span class="percent">
     100%
@@ -99,7 +99,8 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 &nbsp;enum class Rol(val etiqueta: String) {
 &nbsp;    CLIENTE(&quot;Cliente&quot;),
 &nbsp;    OPERARIO(&quot;Operario de terreno&quot;),
-&nbsp;    SUPERVISOR(&quot;Supervisor&quot;)
+&nbsp;    SUPERVISOR(&quot;Supervisor&quot;),
+&nbsp;    ADMINISTRADOR(&quot;Administrador&quot;)
 &nbsp;}
 &nbsp;
 &nbsp;enum class TipoOperario(val etiqueta: String) {
@@ -127,18 +128,18 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 &nbsp;    REVISION(&quot;Revisión periódica&quot;)
 &nbsp;}
 &nbsp;
-&nbsp;enum class EstadoSolicitud(val etiqueta: String) {
-&nbsp;    PENDIENTE(&quot;Pendiente&quot;),
-&nbsp;    ASIGNADA(&quot;Asignada&quot;),
-&nbsp;    COMPLETADA(&quot;Por validar&quot;),
-&nbsp;    VALIDADA(&quot;Cerrada&quot;)
+<b class="fc">&nbsp;enum class EstadoSolicitud(val etiqueta: String) {</b>
+<b class="fc">&nbsp;    PENDIENTE(&quot;Pendiente&quot;),</b>
+<b class="fc">&nbsp;    ASIGNADA(&quot;Asignada&quot;),</b>
+<b class="fc">&nbsp;    COMPLETADA(&quot;Por validar&quot;),</b>
+<b class="fc">&nbsp;    VALIDADA(&quot;Cerrada&quot;)</b>
 &nbsp;}
 &nbsp;
-<b class="fc">&nbsp;enum class EstadoValidacion(val etiqueta: String) {</b>
-<b class="fc">&nbsp;    PENDIENTE(&quot;Por validar&quot;),</b>
-<b class="fc">&nbsp;    SOSPECHOSA(&quot;Sospechosa&quot;),</b>
-<b class="fc">&nbsp;    VALIDADA(&quot;Validada&quot;),</b>
-<b class="fc">&nbsp;    RECHAZADA(&quot;Rechazada&quot;)</b>
+&nbsp;enum class EstadoValidacion(val etiqueta: String) {
+&nbsp;    PENDIENTE(&quot;Por validar&quot;),
+&nbsp;    SOSPECHOSA(&quot;Sospechosa&quot;),
+&nbsp;    VALIDADA(&quot;Validada&quot;),
+&nbsp;    RECHAZADA(&quot;Rechazada&quot;)
 &nbsp;}
 </code>
 </pre>
@@ -163,7 +164,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-11-26 01:06</div>
+    <div style="float:right;">generated on 2026-12-14 02:51</div>
 </div>
 </body>
 </html>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VerificacionService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-operaciones</a> &gt; <a href="index.source.html" class="el_package">cl.duoc.tacticaldev.service</a> &gt; <span class="el_source">VerificacionService.java</span></div><h1>VerificacionService.java</h1><pre class="source lang-java linenums">package cl.duoc.tacticaldev.service;
+
+import cl.duoc.tacticaldev.model.TipoSolicitud;
+import org.springframework.stereotype.Service;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.Set;
+
+/**
+ * Reglas anti &quot;visitas fantasma&quot;. Lógica pura (sin BD) para poder testearla fácilmente.
+ */
+@Service
+<span class="fc" id="L14">public class VerificacionService {</span>
+
+    private static final double RADIO_TIERRA_M = 6_371_000.0;
+    /** Precisión GPS máxima aceptada (metros). */
+    public static final double PRECISION_MAXIMA_M = 150.0;
+    /** Ventana para sincronizar visitas guardadas sin conexión. */
+<span class="fc" id="L20">    public static final Duration VENTANA_OFFLINE = Duration.ofHours(72);</span>
+    /** Tolerancia de desfase del reloj del teléfono. */
+<span class="fc" id="L22">    public static final Duration TOLERANCIA_FUTURO = Duration.ofMinutes(5);</span>
+
+<span class="fc" id="L24">    public record Resultado(double distanciaMetros, boolean verificada, String motivo) {}</span>
+
+    /** Distancia en metros entre dos coordenadas (fórmula de Haversine). */
+    public double distanciaMetros(double lat1, double lon1, double lat2, double lon2) {
+<span class="fc" id="L28">        double dLat = Math.toRadians(lat2 - lat1);</span>
+<span class="fc" id="L29">        double dLon = Math.toRadians(lon2 - lon1);</span>
+<span class="fc" id="L30">        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)</span>
+<span class="fc" id="L31">                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))</span>
+<span class="fc" id="L32">                * Math.sin(dLon / 2) * Math.sin(dLon / 2);</span>
+<span class="fc" id="L33">        return RADIO_TIERRA_M * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));</span>
+    }
+
+    public Resultado verificar(double latFoto, double lonFoto, Double precision, boolean simulada,
+                               double latPunto, double lonPunto, int radioMetros) {
+<span class="fc" id="L38">        double d = Math.round(distanciaMetros(latFoto, lonFoto, latPunto, lonPunto) * 10.0) / 10.0;</span>
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (simulada) {</span>
+<span class="fc" id="L40">            return new Resultado(d, false, &quot;Se detectó una ubicación simulada (GPS falso)&quot;);</span>
+        }
+<span class="pc bpc" id="L42" title="1 of 4 branches missed.">        if (precision != null &amp;&amp; precision &gt; PRECISION_MAXIMA_M) {</span>
+<span class="fc" id="L43">            return new Resultado(d, false, &quot;Precisión GPS insuficiente (&quot; + Math.round(precision) + &quot; m)&quot;);</span>
+        }
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (d &gt; radioMetros) {</span>
+<span class="fc" id="L46">            return new Resultado(d, false, &quot;Foto tomada a &quot; + Math.round(d) + &quot; m del punto de venta (máx. &quot; + radioMetros + &quot; m)&quot;);</span>
+        }
+<span class="fc" id="L48">        return new Resultado(d, true, &quot;Foto y GPS dentro del radio (&quot; + Math.round(d) + &quot; m)&quot;);</span>
+    }
+
+    /** null si la fecha es válida; si no, el motivo del rechazo. */
+    public String validarFechaCaptura(LocalDateTime fechaCaptura, LocalDateTime ahora) {
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (fechaCaptura.isAfter(ahora.plus(TOLERANCIA_FUTURO))) {</span>
+<span class="fc" id="L54">            return &quot;La fecha de la foto está en el futuro. Revise la hora del teléfono&quot;;</span>
+        }
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        if (fechaCaptura.isBefore(ahora.minus(VENTANA_OFFLINE))) {</span>
+<span class="fc" id="L57">            return &quot;La foto tiene más de 72 horas. Debe realizar una nueva visita&quot;;</span>
+        }
+<span class="fc" id="L59">        return null;</span>
+    }
+
+    /** Qué tipo de operario puede atender cada solicitud. */
+    public boolean operarioCompatible(TipoSolicitud tipo, String tipoOperario) {
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (tipoOperario == null) return false;</span>
+<span class="fc bfc" id="L65" title="All 3 branches covered.">        return switch (tipo) {</span>
+<span class="fc" id="L66">            case REPARACION -&gt; tipoOperario.equals(&quot;TECNICO&quot;);</span>
+<span class="fc" id="L67">            case EQUIPO_NUEVO, RETIRO -&gt; Set.of(&quot;VENDEDOR&quot;, &quot;TRANSPORTISTA&quot;).contains(tipoOperario);</span>
+<span class="fc" id="L68">            case REVISION -&gt; true;</span>
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

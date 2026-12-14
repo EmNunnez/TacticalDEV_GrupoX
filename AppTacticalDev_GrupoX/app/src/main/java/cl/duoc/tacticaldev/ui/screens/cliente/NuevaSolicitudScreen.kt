@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cl.duoc.tacticaldev.ui.components.BarraVolver
+import cl.duoc.tacticaldev.ui.components.CampoValidado
 import cl.duoc.tacticaldev.ui.components.Cargando
 import cl.duoc.tacticaldev.ui.components.MensajesSnackbar
 import cl.duoc.tacticaldev.ui.components.Selector
@@ -119,14 +120,14 @@ fun NuevaSolicitudScreen(clienteId: Long, onCreada: () -> Unit, onVolver: () -> 
                     )
                 }
 
-                OutlinedTextField(
-                    value = s.descripcion,
-                    onValueChange = vm::onDescripcion,
-                    label = { Text("Describa el problema o la necesidad") },
-                    isError = s.errores.descripcion != null,
-                    supportingText = { Text(s.errores.descripcion ?: "${s.descripcion.length}/500") },
-                    minLines = 3,
-                    modifier = Modifier.fillMaxWidth()
+                CampoValidado(
+                    etiqueta = "Describa el problema o la necesidad",
+                    valor = s.descripcion,
+                    onCambio = vm::onDescripcion,
+                    error = s.errores.descripcion,
+                    icono = Icons.Filled.Description,
+                    ayuda = "${s.descripcion.length}/500",
+                    lineas = 3
                 )
 
                 Text("Foto (opcional)", style = MaterialTheme.typography.titleSmall)

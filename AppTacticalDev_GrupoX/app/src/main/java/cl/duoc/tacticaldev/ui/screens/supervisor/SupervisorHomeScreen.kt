@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cl.duoc.tacticaldev.data.model.*
+import cl.duoc.tacticaldev.domain.PerfilRol
 import cl.duoc.tacticaldev.ui.components.*
 import cl.duoc.tacticaldev.ui.screens.operario.TarjetaVisita
 import cl.duoc.tacticaldev.ui.tacticalViewModel
@@ -35,10 +36,8 @@ fun SupervisorHomeScreen(
     recargar: Boolean,
     onRecargado: () -> Unit,
     onVerVisita: (Long) -> Unit,
-    onFormPunto: (Long?) -> Unit,
-    onFormEquipo: (Long?) -> Unit,
-    onFormUsuario: (Long?) -> Unit,
     onHistorial: (Long, String) -> Unit,
+    onPerfil: () -> Unit,
     onCerrarSesion: () -> Unit
 ) {
     val vm = tacticalViewModel(key = "supervisor") {
@@ -51,7 +50,6 @@ fun SupervisorHomeScreen(
     val g by gestionVm.estado.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    var subTab by rememberSaveable { mutableIntStateOf(0) }
     var aAsignar by remember { mutableStateOf<Solicitud?>(null) }
 
     LaunchedEffect(recargar) { if (recargar) { vm.cargar(); gestionVm.cargar(); onRecargado() } }
@@ -62,10 +60,11 @@ fun SupervisorHomeScreen(
     }
 
     AppScaffold(
-        titulo = "Panel supervisor",
+        titulo = PerfilRol.de(sesion).titulo,
         sesion = sesion,
         onCerrarSesion = onCerrarSesion,
         snackbarHost = snackbar,
+        onPerfil = onPerfil,
         acciones = {
             IconButton(onClick = { vm.cargar(); gestionVm.cargar() }) { Icon(Icons.Filled.Refresh, "Actualizar") }
         },
@@ -89,30 +88,25 @@ fun SupervisorHomeScreen(
                 )
                 NavigationBarItem(
                     selected = tab == 2, onClick = { tab = 2 },
-                    icon = { Icon(Icons.Filled.Settings, null) }, label = { Text("Gestión") }
+                    icon = { Icon(Icons.Filled.Kitchen, null) }, label = { Text("Equipos") }
                 )
             }
-        },
-        fab = {
-            if (tab == 2) FloatingActionButton(onClick = {
-                when (subTab) { 0 -> onFormPunto(null); 1 -> onFormEquipo(null); else -> onFormUsuario(null) }
-            }) { Icon(Icons.Filled.Add, "Agregar") }
         }
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (tab) {
                 0 -> TabSolicitudes(s, g.equiposConFalla, vm::cambiarFiltro, onAsignar = { aAsignar = it })
                 1 -> TabValidar(s.visitasPorRevisar, onVerVisita)
+                // El supervisor solo ve equipos: historial y revisiones (sin CRUD)
                 else -> TabGestion(
-                    subTab = subTab, onSubTab = { subTab = it },
+                    subTab = 1, onSubTab = {},
                     gestion = g,
-                    onFormPunto = onFormPunto, onFormEquipo = onFormEquipo, onFormUsuario = onFormUsuario,
+                    onFormPunto = {}, onFormEquipo = {}, onFormUsuario = {},
                     onHistorial = onHistorial,
-                    onEliminarPunto = gestionVm::eliminarPunto,
-                    onEliminarEquipo = gestionVm::eliminarEquipo,
-                    onEliminarUsuario = gestionVm::eliminarUsuario,
+                    onEliminarPunto = {}, onEliminarEquipo = {}, onEliminarUsuario = {},
                     onProgramarRevision = gestionVm::programarRevision,
-                    idSupervisor = sesion.id
+                    idUsuarioActual = sesion.id,
+                    perfil = PerfilRol.de(sesion)
                 )
             }
         }

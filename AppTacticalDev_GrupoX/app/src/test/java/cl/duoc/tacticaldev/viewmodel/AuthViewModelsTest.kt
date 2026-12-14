@@ -84,7 +84,7 @@ class RegistroViewModelTest : ViewModelSpec({
         vm.validarFormulario() shouldBe false
         with(vm.estado.value.errores) {
             nombre.shouldNotBeNull(); email.shouldNotBeNull(); password.shouldNotBeNull()
-            confirmar.shouldNotBeNull(); terminos.shouldNotBeNull(); telefono.shouldBeNull()
+            confirmar.shouldNotBeNull(); terminos.shouldNotBeNull(); telefono.shouldNotBeNull()
             hayErrores shouldBe true
         }
     }

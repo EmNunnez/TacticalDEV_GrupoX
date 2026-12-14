@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SolicitudService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-operaciones</a> &gt; <a href="index.source.html" class="el_package">cl.duoc.tacticaldev.service</a> &gt; <span class="el_source">SolicitudService.java</span></div><h1>SolicitudService.java</h1><pre class="source lang-java linenums">package cl.duoc.tacticaldev.service;
+
+import cl.duoc.tacticaldev.client.UsuarioClient;
+import cl.duoc.tacticaldev.client.UsuarioDto;
+import cl.duoc.tacticaldev.dto.AsignarRequest;
+import cl.duoc.tacticaldev.dto.SolicitudRequest;
+import cl.duoc.tacticaldev.dto.SolicitudResponse;
+import cl.duoc.tacticaldev.dto.SolicitudUpdateRequest;
+import cl.duoc.tacticaldev.exception.ApiException;
+import cl.duoc.tacticaldev.model.*;
+import cl.duoc.tacticaldev.repository.SolicitudRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
+@Service
+public class SolicitudService {
+
+    /** Estados en que una solicitud sigue &quot;abierta&quot;. */
+<span class="fc" id="L25">    static final Set&lt;EstadoSolicitud&gt; ABIERTAS =</span>
+<span class="fc" id="L26">            EnumSet.of(EstadoSolicitud.PENDIENTE, EstadoSolicitud.ASIGNADA, EstadoSolicitud.COMPLETADA);</span>
+
+    private final SolicitudRepository repo;
+    private final PuntoVentaService puntoVentaService;
+    private final EquipoService equipoService;
+    private final UsuarioClient usuarios;
+    private final VerificacionService verificacion;
+
+    public SolicitudService(SolicitudRepository repo, PuntoVentaService puntoVentaService,
+                            EquipoService equipoService, UsuarioClient usuarios,
+<span class="fc" id="L36">                            VerificacionService verificacion) {</span>
+<span class="fc" id="L37">        this.repo = repo;</span>
+<span class="fc" id="L38">        this.puntoVentaService = puntoVentaService;</span>
+<span class="fc" id="L39">        this.equipoService = equipoService;</span>
+<span class="fc" id="L40">        this.usuarios = usuarios;</span>
+<span class="fc" id="L41">        this.verificacion = verificacion;</span>
+<span class="fc" id="L42">    }</span>
+
+    public List&lt;SolicitudResponse&gt; listar(Long clienteId, Long operarioId, EstadoSolicitud estado) {
+        List&lt;Solicitud&gt; lista;
+<span class="fc bfc" id="L46" title="All 2 branches covered.">        if (clienteId != null) lista = repo.findByClienteIdOrderByFechaCreacionDesc(clienteId);</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        else if (operarioId != null) lista = repo.findByOperarioIdOrderByFechaCreacionDesc(operarioId);</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        else if (estado != null) lista = repo.findByEstadoOrderByFechaCreacionDesc(estado);</span>
+<span class="fc" id="L49">        else lista = repo.findAllByOrderByFechaCreacionDesc();</span>
+<span class="fc bfc" id="L50" title="All 6 branches covered.">        if (estado != null &amp;&amp; (clienteId != null || operarioId != null)) {</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">            lista = lista.stream().filter(s -&gt; s.getEstado() == estado).toList();</span>
+        }
+<span class="fc" id="L53">        return lista.stream().map(s -&gt; SolicitudResponse.from(s, false)).toList();</span>
+    }
+
+    public SolicitudResponse obtener(Long id) {
+<span class="fc" id="L57">        return SolicitudResponse.from(buscar(id), true);</span>
+    }
+
+    @Transactional
+    public SolicitudResponse crear(SolicitudRequest req) {
+<span class="fc" id="L62">        PuntoVenta pv = puntoVentaService.buscar(req.puntoVentaId());</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (!pv.getClienteId().equals(req.clienteId())) {</span>
+<span class="fc" id="L64">            throw new ApiException(HttpStatus.FORBIDDEN, &quot;El punto de venta no pertenece a este cliente&quot;);</span>
+        }
+
+<span class="fc" id="L67">        Solicitud s = new Solicitud();</span>
+<span class="fc" id="L68">        s.setTipo(req.tipo());</span>
+<span class="fc" id="L69">        s.setDescripcion(req.descripcion().trim());</span>
+<span class="fc" id="L70">        s.setClienteId(req.clienteId());</span>
+<span class="fc" id="L71">        s.setClienteNombre(usuarios.buscar(req.clienteId()).map(UsuarioDto::nombre).orElse(&quot;Cliente #&quot; + req.clienteId()));</span>
+<span class="fc" id="L72">        s.setPuntoVenta(pv);</span>
+<span class="fc" id="L73">        s.setFotoClienteBase64(req.fotoClienteBase64());</span>
+
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (req.tipo() == TipoSolicitud.EQUIPO_NUEVO) {</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">            if (req.tipoEquipoSolicitado() == null) {</span>
+<span class="fc" id="L77">                throw new ApiException(HttpStatus.BAD_REQUEST, &quot;Indique el tipo de equipo que necesita&quot;);</span>
+            }
+<span class="fc" id="L79">            s.setTipoEquipoSolicitado(req.tipoEquipoSolicitado());</span>
+        } else {
+<span class="fc bfc" id="L81" title="All 2 branches covered.">            if (req.equipoId() == null) {</span>
+<span class="fc" id="L82">                throw new ApiException(HttpStatus.BAD_REQUEST, &quot;Debe seleccionar el equipo&quot;);</span>
+            }
+<span class="fc" id="L84">            Equipo e = equipoService.buscar(req.equipoId());</span>
+<span class="fc bfc" id="L85" title="All 4 branches covered.">            if (e.getPuntoVenta() == null || !e.getPuntoVenta().getId().equals(pv.getId())) {</span>
+<span class="fc" id="L86">                throw new ApiException(HttpStatus.BAD_REQUEST, &quot;El equipo no está instalado en ese punto de venta&quot;);</span>
+            }
+<span class="fc bfc" id="L88" title="All 2 branches covered.">            if (repo.existsByEquipoIdAndEstadoIn(e.getId(), ABIERTAS)) {</span>
+<span class="fc" id="L89">                throw new ApiException(HttpStatus.CONFLICT, &quot;Ya existe una solicitud abierta para el equipo &quot; + e.getCodigo());</span>
+            }
+<span class="fc bfc" id="L91" title="All 2 branches covered.">            if (req.tipo() == TipoSolicitud.REPARACION) {</span>
+                // El cliente reporta la falla: queda visible de inmediato para el supervisor
+<span class="fc" id="L93">                e.setEstado(EstadoEquipo.CON_FALLA);</span>
+<span class="fc" id="L94">                equipoService.guardar(e);</span>
+            }
+<span class="fc" id="L96">            s.setEquipo(e);</span>
+        }
+<span class="fc" id="L98">        return SolicitudResponse.from(repo.save(s), true);</span>
+    }
+
+    @Transactional
+    public SolicitudResponse actualizar(Long id, SolicitudUpdateRequest req) {
+<span class="fc" id="L103">        Solicitud s = buscar(id);</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        if (s.getEstado() != EstadoSolicitud.PENDIENTE) {</span>
+<span class="fc" id="L105">            throw new ApiException(HttpStatus.CONFLICT, &quot;Solo se pueden editar solicitudes PENDIENTES&quot;);</span>
+        }
+<span class="fc" id="L107">        s.setDescripcion(req.descripcion().trim());</span>
+<span class="fc" id="L108">        return SolicitudResponse.from(repo.save(s), true);</span>
+    }
+
+    @Transactional
+    public SolicitudResponse asignar(Long id, AsignarRequest req) {
+<span class="fc" id="L113">        Solicitud s = buscar(id);</span>
+<span class="fc bfc" id="L114" title="All 4 branches covered.">        if (s.getEstado() != EstadoSolicitud.PENDIENTE &amp;&amp; s.getEstado() != EstadoSolicitud.ASIGNADA) {</span>
+<span class="fc" id="L115">            throw new ApiException(HttpStatus.CONFLICT, &quot;La solicitud ya fue atendida y no se puede reasignar&quot;);</span>
+        }
+
+        // Se consulta al microservicio de usuarios
+<span class="fc" id="L119">        UsuarioDto op = usuarios.buscar(req.operarioId())</span>
+<span class="fc" id="L120">                .orElseThrow(() -&gt; new ApiException(HttpStatus.NOT_FOUND, &quot;Usuario &quot; + req.operarioId() + &quot; no existe&quot;));</span>
+<span class="fc bfc" id="L121" title="All 4 branches covered.">        if (!&quot;OPERARIO&quot;.equals(op.rol()) || !op.activo()) {</span>
+<span class="fc" id="L122">            throw new ApiException(HttpStatus.BAD_REQUEST, &quot;El usuario seleccionado no es un operario activo&quot;);</span>
+        }
+<span class="fc" id="L124">        String tipoOperario = op.tipoOperario();</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        if (!verificacion.operarioCompatible(s.getTipo(), tipoOperario)) {</span>
+<span class="fc" id="L126">            throw new ApiException(HttpStatus.BAD_REQUEST, &quot;Un &quot; + tipoOperario</span>
+<span class="fc" id="L127">                    + &quot; no puede atender solicitudes de &quot; + s.getTipo());</span>
+        }
+
+<span class="fc bfc" id="L130" title="All 2 branches covered.">        if (s.getTipo() == TipoSolicitud.EQUIPO_NUEVO) {</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">            if (req.equipoId() == null) {</span>
+<span class="fc" id="L132">                throw new ApiException(HttpStatus.BAD_REQUEST, &quot;Seleccione el equipo de bodega que se instalará&quot;);</span>
+            }
+<span class="fc" id="L134">            Equipo e = equipoService.buscar(req.equipoId());</span>
+<span class="pc bpc" id="L135" title="1 of 4 branches missed.">            boolean mismoEquipo = s.getEquipo() != null &amp;&amp; s.getEquipo().getId().equals(e.getId());</span>
+<span class="fc bfc" id="L136" title="All 4 branches covered.">            if (e.getPuntoVenta() != null || e.getEstado() != EstadoEquipo.OPERATIVO) {</span>
+<span class="fc" id="L137">                throw new ApiException(HttpStatus.BAD_REQUEST, &quot;El equipo debe estar en bodega y OPERATIVO&quot;);</span>
+            }
+<span class="fc bfc" id="L139" title="All 2 branches covered.">            if (e.getTipo() != s.getTipoEquipoSolicitado()) {</span>
+<span class="fc" id="L140">                throw new ApiException(HttpStatus.BAD_REQUEST, &quot;El cliente pidió &quot; + s.getTipoEquipoSolicitado());</span>
+            }
+<span class="fc bfc" id="L142" title="All 4 branches covered.">            if (!mismoEquipo &amp;&amp; repo.existsByEquipoIdAndEstadoIn(e.getId(), ABIERTAS)) {</span>
+<span class="fc" id="L143">                throw new ApiException(HttpStatus.CONFLICT, &quot;El equipo ya está reservado para otra solicitud&quot;);</span>
+            }
+<span class="fc" id="L145">            s.setEquipo(e);</span>
+        }
+
+<span class="fc" id="L148">        s.setOperarioId(op.id());</span>
+<span class="fc" id="L149">        s.setOperarioNombre(op.nombre());</span>
+<span class="fc" id="L150">        s.setFechaAsignacion(LocalDateTime.now());</span>
+<span class="fc" id="L151">        s.setEstado(EstadoSolicitud.ASIGNADA);</span>
+<span class="fc" id="L152">        return SolicitudResponse.from(repo.save(s), false);</span>
+    }
+
+    @Transactional
+    public void eliminar(Long id) {
+<span class="fc" id="L157">        Solicitud s = buscar(id);</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        if (s.getEstado() != EstadoSolicitud.PENDIENTE) {</span>
+<span class="fc" id="L159">            throw new ApiException(HttpStatus.CONFLICT, &quot;Solo se pueden cancelar solicitudes PENDIENTES&quot;);</span>
+        }
+<span class="fc" id="L161">        repo.delete(s);</span>
+<span class="fc" id="L162">    }</span>
+
+    public Solicitud buscar(Long id) {
+<span class="fc" id="L165">        return repo.findById(id)</span>
+<span class="fc" id="L166">                .orElseThrow(() -&gt; new ApiException(HttpStatus.NOT_FOUND, &quot;Solicitud &quot; + id + &quot; no encontrada&quot;));</span>
+    }
+
+    public Solicitud guardar(Solicitud s) {
+<span class="nc" id="L170">        return repo.save(s);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

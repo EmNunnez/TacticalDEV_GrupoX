@@ -10,12 +10,23 @@ plugins {
 }
 
 // ---------- Firma del APK (release) ----------
-// Los datos de la llave se leen desde keystore.properties (raíz del proyecto).
-// Ver docs/FIRMA_APK.md para generarla.
+// La llave (.jks) SÍ está en el repo: keystore/tacticaldev-release.jks.
+// Las CONTRASEÑAS no se suben: se leen, en este orden, desde
+//   1) keystore.properties (local, está en .gitignore; copiar desde keystore.properties.example), o
+//   2) variables de entorno TACTICALDEV_STORE_PASSWORD y TACTICALDEV_KEY_PASSWORD.
+// Si no hay contraseñas, assembleRelease genera un APK SIN firmar (no falla el build).
+// Paso a paso: README principal, sección 6.
 val keystorePropsFile = rootProject.file("keystore.properties")
 val keystoreProps = Properties().apply {
     if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) }
 }
+fun firma(clave: String, variableEntorno: String, porDefecto: String? = null): String? =
+    keystoreProps.getProperty(clave) ?: System.getenv(variableEntorno) ?: porDefecto
+val firmaStoreFile = firma("storeFile", "TACTICALDEV_STORE_FILE", "keystore/tacticaldev-release.jks")!!
+val firmaStorePassword = firma("storePassword", "TACTICALDEV_STORE_PASSWORD")
+val firmaKeyAlias = firma("keyAlias", "TACTICALDEV_KEY_ALIAS", "tacticaldev")!!
+val firmaKeyPassword = firma("keyPassword", "TACTICALDEV_KEY_PASSWORD")
+val puedeFirmar = rootProject.file(firmaStoreFile).exists() && firmaStorePassword != null && firmaKeyPassword != null
 
 android {
     namespace = "cl.duoc.tacticaldev"
@@ -25,11 +36,11 @@ android {
         applicationId = "cl.duoc.tacticaldev"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        val usuariosUrl = project.findProperty("API_USUARIOS_URL") as String? ?: "http://10.0.2.2:8080/"
+        val usuariosUrl = project.findProperty("API_USUARIOS_URL") as String? ?: "http://10.0.2.2:8081/"
         val operacionesUrl = project.findProperty("API_OPERACIONES_URL") as String? ?: "http://10.0.2.2:8080/"
         buildConfigField("String", "API_USUARIOS_URL", "\"$usuariosUrl\"")
         buildConfigField("String", "API_OPERACIONES_URL", "\"$operacionesUrl\"")
@@ -38,11 +49,11 @@ android {
 
     signingConfigs {
         create("release") {
-            if (keystorePropsFile.exists()) {
-                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
-                storePassword = keystoreProps.getProperty("storePassword")
-                keyAlias = keystoreProps.getProperty("keyAlias")
-                keyPassword = keystoreProps.getProperty("keyPassword")
+            if (puedeFirmar) {
+                storeFile = rootProject.file(firmaStoreFile)
+                storePassword = firmaStorePassword
+                keyAlias = firmaKeyAlias
+                keyPassword = firmaKeyPassword
             }
         }
     }
@@ -51,8 +62,10 @@ android {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            if (keystorePropsFile.exists()) {
+            if (puedeFirmar) {
                 signingConfig = signingConfigs.getByName("release")
+            } else {
+                logger.warn("AVISO: faltan las contraseñas de firma (keystore.properties o variables de entorno). El APK release saldrá SIN firmar.")
             }
         }
     }
@@ -112,6 +125,7 @@ kover {
                     "cl.duoc.tacticaldev.util.AndroidLocationProvider*",
                     "cl.duoc.tacticaldev.util.AndroidImageEncoder*",
                     "cl.duoc.tacticaldev.util.ImageUtils*",
+                    "cl.duoc.tacticaldev.util.AndroidAlmacenFotos*",
                     // Generado por el compilador
                     "cl.duoc.tacticaldev.BuildConfig",
                     "cl.duoc.tacticaldev.R",

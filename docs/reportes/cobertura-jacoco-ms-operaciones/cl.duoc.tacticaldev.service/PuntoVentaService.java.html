@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PuntoVentaService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-operaciones</a> &gt; <a href="index.source.html" class="el_package">cl.duoc.tacticaldev.service</a> &gt; <span class="el_source">PuntoVentaService.java</span></div><h1>PuntoVentaService.java</h1><pre class="source lang-java linenums">package cl.duoc.tacticaldev.service;
+
+import cl.duoc.tacticaldev.dto.PuntoVentaRequest;
+import cl.duoc.tacticaldev.dto.PuntoVentaResponse;
+import cl.duoc.tacticaldev.exception.ApiException;
+import cl.duoc.tacticaldev.model.PuntoVenta;
+import cl.duoc.tacticaldev.repository.EquipoRepository;
+import cl.duoc.tacticaldev.repository.PuntoVentaRepository;
+import cl.duoc.tacticaldev.repository.SolicitudRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class PuntoVentaService {
+
+    private final PuntoVentaRepository repo;
+    private final EquipoRepository equipoRepo;
+    private final SolicitudRepository solicitudRepo;
+
+<span class="fc" id="L23">    public PuntoVentaService(PuntoVentaRepository repo, EquipoRepository equipoRepo, SolicitudRepository solicitudRepo) {</span>
+<span class="fc" id="L24">        this.repo = repo;</span>
+<span class="fc" id="L25">        this.equipoRepo = equipoRepo;</span>
+<span class="fc" id="L26">        this.solicitudRepo = solicitudRepo;</span>
+<span class="fc" id="L27">    }</span>
+
+    public List&lt;PuntoVentaResponse&gt; listar(Long clienteId) {
+<span class="fc bfc" id="L30" title="All 2 branches covered.">        List&lt;PuntoVenta&gt; lista = clienteId == null ? repo.findAll() : repo.findByClienteIdOrderByNombreAsc(clienteId);</span>
+<span class="fc" id="L31">        return lista.stream().map(PuntoVentaResponse::from).toList();</span>
+    }
+
+    public PuntoVentaResponse obtener(Long id) {
+<span class="fc" id="L35">        return PuntoVentaResponse.from(buscar(id));</span>
+    }
+
+    @Transactional
+    public PuntoVentaResponse crear(PuntoVentaRequest req) {
+<span class="fc" id="L40">        PuntoVenta p = new PuntoVenta();</span>
+<span class="fc" id="L41">        aplicar(p, req);</span>
+<span class="fc" id="L42">        return PuntoVentaResponse.from(repo.save(p));</span>
+    }
+
+    @Transactional
+    public PuntoVentaResponse actualizar(Long id, PuntoVentaRequest req) {
+<span class="fc" id="L47">        PuntoVenta p = buscar(id);</span>
+<span class="fc" id="L48">        aplicar(p, req);</span>
+<span class="fc" id="L49">        return PuntoVentaResponse.from(repo.save(p));</span>
+    }
+
+    @Transactional
+    public void eliminar(Long id) {
+<span class="fc" id="L54">        PuntoVenta p = buscar(id);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (equipoRepo.existsByPuntoVentaId(id)) {</span>
+<span class="fc" id="L56">            throw new ApiException(HttpStatus.CONFLICT, &quot;No se puede eliminar: el punto de venta tiene equipos instalados&quot;);</span>
+        }
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (solicitudRepo.existsByPuntoVentaId(id)) {</span>
+<span class="fc" id="L59">            throw new ApiException(HttpStatus.CONFLICT, &quot;No se puede eliminar: el punto de venta tiene historial de solicitudes&quot;);</span>
+        }
+<span class="fc" id="L61">        repo.delete(p);</span>
+<span class="fc" id="L62">    }</span>
+
+    public PuntoVenta buscar(Long id) {
+<span class="fc" id="L65">        return repo.findById(id)</span>
+<span class="fc" id="L66">                .orElseThrow(() -&gt; new ApiException(HttpStatus.NOT_FOUND, &quot;Punto de venta &quot; + id + &quot; no encontrado&quot;));</span>
+    }
+
+    private void aplicar(PuntoVenta p, PuntoVentaRequest req) {
+<span class="fc" id="L70">        p.setNombre(req.nombre().trim());</span>
+<span class="fc" id="L71">        p.setDireccion(req.direccion().trim());</span>
+<span class="fc" id="L72">        p.setComuna(req.comuna().trim());</span>
+<span class="fc" id="L73">        p.setLatitud(req.latitud());</span>
+<span class="fc" id="L74">        p.setLongitud(req.longitud());</span>
+<span class="fc" id="L75">        p.setRadioMetros(req.radioMetros());</span>
+<span class="fc" id="L76">        p.setClienteId(req.clienteId());</span>
+<span class="fc" id="L77">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

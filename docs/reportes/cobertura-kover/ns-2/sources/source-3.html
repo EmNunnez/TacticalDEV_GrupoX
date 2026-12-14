@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>app Coverage Report > ClimaActual</title>
+  <title>app Coverage Report > Clima</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,7 +22,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     <a href="../index.html">cl.duoc.tacticaldev.data.model</a>
 </div>
 
-<h1>Coverage Summary for Class: ClimaActual (cl.duoc.tacticaldev.data.model)</h1>
+<h1>Coverage Summary for Class: Clima (cl.duoc.tacticaldev.data.model)</h1>
 
 <table class="coverageStats">
 <tr>
@@ -49,7 +49,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 </th>
 </tr>
 <tr>
-  <td class="name">ClimaActual</td>
+  <td class="name">Clima</td>
 <td class="coverageStat">
   <span class="percent">
     100%
@@ -103,20 +103,20 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 &nbsp;    val current: ClimaActual?
 &nbsp;)
 &nbsp;
-<b class="fc">&nbsp;data class ClimaActual(</b>
-<b class="fc">&nbsp;    val time: String?,</b>
-<b class="fc">&nbsp;    @SerializedName(&quot;temperature_2m&quot;) val temperatura: Double?,</b>
-<b class="fc">&nbsp;    @SerializedName(&quot;relative_humidity_2m&quot;) val humedad: Int?,</b>
-<b class="fc">&nbsp;    @SerializedName(&quot;weather_code&quot;) val codigoClima: Int?</b>
+&nbsp;data class ClimaActual(
+&nbsp;    val time: String?,
+&nbsp;    @SerializedName(&quot;temperature_2m&quot;) val temperatura: Double?,
+&nbsp;    @SerializedName(&quot;relative_humidity_2m&quot;) val humedad: Int?,
+&nbsp;    @SerializedName(&quot;weather_code&quot;) val codigoClima: Int?
 &nbsp;)
 &nbsp;
 &nbsp;/** Modelo que usa la UI. */
-&nbsp;data class Clima(
-&nbsp;    val temperatura: Double,
-&nbsp;    val humedad: Int?,
-&nbsp;    val descripcion: String,
+<b class="fc">&nbsp;data class Clima(</b>
+<b class="fc">&nbsp;    val temperatura: Double,</b>
+<b class="fc">&nbsp;    val humedad: Int?,</b>
+<b class="fc">&nbsp;    val descripcion: String,</b>
 &nbsp;    /** Sobre 30 °C aumenta el riesgo de falla en equipos de frío. */
-&nbsp;    val riesgoAltaTemperatura: Boolean
+<b class="fc">&nbsp;    val riesgoAltaTemperatura: Boolean</b>
 &nbsp;)
 </code>
 </pre>
@@ -141,7 +141,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-11-26 01:06</div>
+    <div style="float:right;">generated on 2026-12-14 02:51</div>
 </div>
 </body>
 </html>

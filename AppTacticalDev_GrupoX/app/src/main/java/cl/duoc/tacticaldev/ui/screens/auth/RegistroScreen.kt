@@ -14,7 +14,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockReset
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Store
 import cl.duoc.tacticaldev.ui.components.BarraVolver
+import cl.duoc.tacticaldev.ui.components.CampoValidado
 import cl.duoc.tacticaldev.ui.components.MensajesSnackbar
 import cl.duoc.tacticaldev.ui.tacticalViewModel
 import cl.duoc.tacticaldev.viewmodel.RegistroViewModel
@@ -45,11 +52,16 @@ fun RegistroScreen(onVolver: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(Modifier.height(8.dp))
-                Campo("Nombre del local o responsable", s.nombre, vm::onNombre, s.errores.nombre)
-                Campo("Correo", s.email, vm::onEmail, s.errores.email, KeyboardType.Email)
-                Campo("Teléfono (opcional)", s.telefono, vm::onTelefono, s.errores.telefono, KeyboardType.Phone)
-                Campo("Contraseña", s.password, vm::onPassword, s.errores.password, KeyboardType.Password, oculto = true)
-                Campo("Confirmar contraseña", s.confirmar, vm::onConfirmar, s.errores.confirmar, KeyboardType.Password, oculto = true)
+                CampoValidado("Nombre del local o responsable", s.nombre, vm::onNombre, s.errores.nombre,
+                    Icons.Filled.Store, marcarValido = true)
+                CampoValidado("Correo", s.email, vm::onEmail, s.errores.email, Icons.Filled.Email,
+                    teclado = KeyboardType.Email, marcarValido = true)
+                CampoValidado("Teléfono", s.telefono, vm::onTelefono, s.errores.telefono, Icons.Filled.Phone,
+                    teclado = KeyboardType.Phone, ayuda = "Se usa para recuperar tu contraseña", marcarValido = true)
+                CampoValidado("Contraseña", s.password, vm::onPassword, s.errores.password, Icons.Filled.Lock,
+                    teclado = KeyboardType.Password, esPassword = true, ayuda = "Mínimo 8 caracteres, con letras y números")
+                CampoValidado("Confirmar contraseña", s.confirmar, vm::onConfirmar, s.errores.confirmar, Icons.Filled.LockReset,
+                    teclado = KeyboardType.Password, esPassword = true)
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = s.aceptaTerminos, onCheckedChange = vm::onTerminos)
@@ -70,26 +82,4 @@ fun RegistroScreen(onVolver: () -> Unit) {
             }
         }
     }
-}
-
-@Composable
-private fun Campo(
-    etiqueta: String,
-    valor: String,
-    onCambio: (String) -> Unit,
-    error: String?,
-    teclado: KeyboardType = KeyboardType.Text,
-    oculto: Boolean = false
-) {
-    OutlinedTextField(
-        value = valor,
-        onValueChange = onCambio,
-        label = { Text(etiqueta) },
-        isError = error != null,
-        supportingText = error?.let { { Text(it) } },
-        singleLine = true,
-        visualTransformation = if (oculto) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
-        keyboardOptions = KeyboardOptions(keyboardType = teclado),
-        modifier = Modifier.fillMaxWidth()
-    )
 }

@@ -15,11 +15,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cl.duoc.tacticaldev.data.model.Equipo
+import cl.duoc.tacticaldev.domain.Permiso
+import cl.duoc.tacticaldev.domain.PerfilRol
 import cl.duoc.tacticaldev.ui.components.*
 import cl.duoc.tacticaldev.ui.theme.AzulTactical
 import cl.duoc.tacticaldev.viewmodel.GestionUiState
 
-/** CRUD de datos maestros: puntos de venta, equipos y usuarios. */
+/**
+ * Datos maestros: puntos de venta, equipos y usuarios.
+ * Lo que se puede hacer depende del [PerfilRol] (polimorfismo):
+ *  - Administrador: CRUD completo de locales, equipos y usuarios.
+ *  - Supervisor: solo ve los equipos, su historial y programa revisiones.
+ */
 @Composable
 fun TabGestion(
     subTab: Int,
@@ -33,14 +40,26 @@ fun TabGestion(
     onEliminarEquipo: (Long) -> Unit,
     onEliminarUsuario: (Long) -> Unit,
     onProgramarRevision: (Equipo) -> Unit,
-    idSupervisor: Long
+    idUsuarioActual: Long,
+    perfil: PerfilRol
 ) {
     var confirmar by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
-    val titulos = listOf("Puntos de venta", "Equipos", "Usuarios")
+    val puedeEditar = perfil.puede(Permiso.GESTIONAR_CATALOGO)
+    val puedeUsuarios = perfil.puede(Permiso.GESTIONAR_USUARIOS)
+    val puedeProgramar = perfil.puede(Permiso.PROGRAMAR_REVISIONES)
+    val titulos = buildList {
+        if (puedeEditar) add(0 to "Puntos de venta")
+        add(1 to "Equipos")
+        if (puedeUsuarios) add(2 to "Usuarios")
+    }
+    // Si el rol no ve la pestaña elegida, se muestra Equipos
+    val tabActual = if (titulos.any { it.first == subTab }) subTab else 1
 
     Column(Modifier.fillMaxSize()) {
-        TabRow(selectedTabIndex = subTab) {
-            titulos.forEachIndexed { i, t -> Tab(selected = subTab == i, onClick = { onSubTab(i) }, text = { Text(t) }) }
+        if (titulos.size > 1) {
+            TabRow(selectedTabIndex = titulos.indexOfFirst { it.first == tabActual }) {
+                titulos.forEach { (id, t) -> Tab(selected = tabActual == id, onClick = { onSubTab(id) }, text = { Text(t) }) }
+            }
         }
         if (gestion.cargando && gestion.puntos.isEmpty()) { Cargando(); return@Column }
 
@@ -50,7 +69,7 @@ fun TabGestion(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            when (subTab) {
+            when (tabActual) {
                 0 -> items(gestion.puntos, key = { "p${it.id}" }) { p ->
                     val cliente = gestion.clientes.firstOrNull { it.id == p.clienteId }?.nombre ?: "Cliente #${p.clienteId}"
                     FilaGestion(
@@ -66,11 +85,13 @@ fun TabGestion(
                         titulo = e.codigo,
                         chip = { EstadoChip(e.estado.etiqueta, colorEquipo(e.estado)) },
                         lineas = listOf("${e.tipo.etiqueta} · ${e.marca} ${e.modelo}", e.puntoVentaNombre ?: "En bodega"),
-                        onEditar = { onFormEquipo(e.id) },
-                        onEliminar = { confirmar = "¿Eliminar el equipo ${e.codigo}?" to { onEliminarEquipo(e.id) } },
+                        onEditar = if (puedeEditar) ({ onFormEquipo(e.id) }) else null,
+                        onEliminar = if (puedeEditar) ({ confirmar = "¿Eliminar el equipo ${e.codigo}?" to { onEliminarEquipo(e.id) } }) else null,
                         extra = {
                             TextButton(onClick = { onHistorial(e.id, e.codigo) }) { Text("Historial") }
-                            if (e.puntoVentaId != null) TextButton(onClick = { onProgramarRevision(e) }) { Text("Programar revisión") }
+                            if (puedeProgramar && e.puntoVentaId != null) {
+                                TextButton(onClick = { onProgramarRevision(e) }) { Text("Programar revisión") }
+                            }
                         }
                     )
                 }
@@ -83,7 +104,7 @@ fun TabGestion(
                         },
                         lineas = listOfNotNull(u.email, u.telefono, if (!u.activo) "DESACTIVADO" else null),
                         onEditar = { onFormUsuario(u.id) },
-                        onEliminar = if (u.id == idSupervisor) null
+                        onEliminar = if (u.id == idUsuarioActual) null
                         else ({ confirmar = "¿Eliminar a ${u.nombre}?" to { onEliminarUsuario(u.id) } })
                     )
                 }
@@ -100,7 +121,7 @@ fun TabGestion(
 private fun FilaGestion(
     titulo: String,
     lineas: List<String>,
-    onEditar: () -> Unit,
+    onEditar: (() -> Unit)?,
     onEliminar: (() -> Unit)?,
     chip: @Composable () -> Unit = {},
     extra: @Composable RowScope.() -> Unit = {}
@@ -110,7 +131,7 @@ private fun FilaGestion(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(titulo, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 chip()
-                IconButton(onClick = onEditar) { Icon(Icons.Filled.Edit, "Editar") }
+                if (onEditar != null) IconButton(onClick = onEditar) { Icon(Icons.Filled.Edit, "Editar") }
                 if (onEliminar != null) IconButton(onClick = onEliminar) { Icon(Icons.Filled.Delete, "Eliminar") }
             }
             lineas.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }

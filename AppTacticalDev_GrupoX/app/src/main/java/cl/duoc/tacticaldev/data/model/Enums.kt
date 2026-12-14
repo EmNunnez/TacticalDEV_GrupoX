@@ -5,7 +5,8 @@ package cl.duoc.tacticaldev.data.model
 enum class Rol(val etiqueta: String) {
     CLIENTE("Cliente"),
     OPERARIO("Operario de terreno"),
-    SUPERVISOR("Supervisor")
+    SUPERVISOR("Supervisor"),
+    ADMINISTRADOR("Administrador")
 }
 
 enum class TipoOperario(val etiqueta: String) {

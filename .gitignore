@@ -5,12 +5,14 @@
 **/.kotlin/
 *.apk.idsig
 # Backend (Maven)
-tacticaldev-backend/target/
+ms-usuarios/target/
+ms-operaciones/target/
 # IDE
 **/.idea/
 *.iml
 .DS_Store
 # NUNCA subir la llave de AWS
 *.pem
-# Nota: el .jks y keystore.properties SÍ se suben (lo exige la rúbrica)
-# y apk/app-release.apk también.
+# Contraseñas de firma: solo locales (ver keystore.properties.example)
+**/keystore.properties
+# Nota: el .jks (AppTacticalDev_GrupoX/keystore/) y apk/app-release.apk SÍ se suben.

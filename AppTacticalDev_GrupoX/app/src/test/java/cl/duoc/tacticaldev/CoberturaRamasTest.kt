@@ -465,12 +465,13 @@ class NuevaSolicitudRamasTest : ViewModelSpec({
 class RutasTest : StringSpec({
     "las rutas se inicializan sin errores (causa del crash en AppNavigation)" {
         Rutas.Splash.ruta shouldBe "splash"
-        Rutas.publicas shouldBe setOf("splash", "login", "registro")
+        Rutas.publicas shouldBe setOf("splash", "login", "registro", "recuperar")
     }
     "inicio según el rol" {
         Rutas.inicioPara(Rol.CLIENTE) shouldBe "cliente"
         Rutas.inicioPara(Rol.OPERARIO) shouldBe "operario"
         Rutas.inicioPara(Rol.SUPERVISOR) shouldBe "supervisor"
+        Rutas.inicioPara(Rol.ADMINISTRADOR) shouldBe "administrador"
     }
     "rutas con parámetros" {
         Rutas.RegistrarVisita.crear(10) shouldBe "operario/visita/10"

@@ -38,6 +38,7 @@ fun OperarioHomeScreen(
     onRecargado: () -> Unit,
     onRegistrarVisita: (Long) -> Unit,
     onVerVisita: (Long) -> Unit,
+    onPerfil: () -> Unit = {},
     onCerrarSesion: () -> Unit
 ) {
     val vm = tacticalViewModel(key = "operario-${sesion.id}") {
@@ -55,6 +56,7 @@ fun OperarioHomeScreen(
         sesion = sesion,
         onCerrarSesion = onCerrarSesion,
         snackbarHost = snackbar,
+        onPerfil = onPerfil,
         acciones = { IconButton(onClick = vm::cargar) { Icon(Icons.Filled.Refresh, "Actualizar") } },
         bottomBar = {
             NavigationBar {

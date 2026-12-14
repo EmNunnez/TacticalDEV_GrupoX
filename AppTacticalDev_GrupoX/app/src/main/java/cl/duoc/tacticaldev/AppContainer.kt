@@ -5,6 +5,8 @@ import cl.duoc.tacticaldev.data.local.AppDatabase
 import cl.duoc.tacticaldev.data.local.DataStoreSesionStore
 import cl.duoc.tacticaldev.data.remote.RetrofitInstance
 import cl.duoc.tacticaldev.repository.*
+import cl.duoc.tacticaldev.util.AlmacenFotos
+import cl.duoc.tacticaldev.util.AndroidAlmacenFotos
 import cl.duoc.tacticaldev.util.AndroidImageEncoder
 import cl.duoc.tacticaldev.util.AndroidLocationProvider
 import cl.duoc.tacticaldev.util.ImageEncoder
@@ -23,4 +25,5 @@ class AppContainer(context: Context) {
 
     val locationProvider: LocationProvider = AndroidLocationProvider(context)
     val imageEncoder: ImageEncoder = AndroidImageEncoder(context)
+    val almacenFotos: AlmacenFotos = AndroidAlmacenFotos(context)
 }

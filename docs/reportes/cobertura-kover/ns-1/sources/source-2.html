@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>app Coverage Report > VisitaPendienteDao</title>
+  <title>app Coverage Report > SesionStore</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,7 +22,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     <a href="../index.html">cl.duoc.tacticaldev.data.local</a>
 </div>
 
-<h1>Coverage Summary for Class: VisitaPendienteDao (cl.duoc.tacticaldev.data.local)</h1>
+<h1>Coverage Summary for Class: SesionStore (cl.duoc.tacticaldev.data.local)</h1>
 
 <table class="coverageStats">
 <tr>
@@ -33,7 +33,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 </th>
 </tr>
 <tr>
-  <td class="name">VisitaPendienteDao</td>
+  <td class="name">SesionStore</td>
     <td class="coverageStat"/>
 </tr>
 
@@ -46,32 +46,80 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 <pre>
 <code class="sourceCode" id="sourceCode">&nbsp;package cl.duoc.tacticaldev.data.local
 &nbsp;
-&nbsp;import androidx.room.Dao
-&nbsp;import androidx.room.Insert
-&nbsp;import androidx.room.OnConflictStrategy
-&nbsp;import androidx.room.Query
+&nbsp;import android.content.Context
+&nbsp;import androidx.datastore.preferences.core.edit
+&nbsp;import androidx.datastore.preferences.core.longPreferencesKey
+&nbsp;import androidx.datastore.preferences.core.stringPreferencesKey
+&nbsp;import androidx.datastore.preferences.preferencesDataStore
+&nbsp;import cl.duoc.tacticaldev.data.model.Rol
+&nbsp;import cl.duoc.tacticaldev.data.model.Sesion
+&nbsp;import cl.duoc.tacticaldev.data.model.TipoOperario
+&nbsp;import cl.duoc.tacticaldev.data.model.Usuario
 &nbsp;import kotlinx.coroutines.flow.Flow
+&nbsp;import kotlinx.coroutines.flow.map
 &nbsp;
-&nbsp;@Dao
-&nbsp;interface VisitaPendienteDao {
+&nbsp;/** Abstracción para poder simular la sesión en las pruebas unitarias. */
+&nbsp;interface SesionStore {
+&nbsp;    val sesion: Flow&lt;Sesion?&gt;
+&nbsp;    suspend fun guardar(usuario: Usuario)
+&nbsp;    suspend fun cerrar()
 &nbsp;
-&nbsp;    @Insert(onConflict = OnConflictStrategy.REPLACE)
-&nbsp;    suspend fun insertar(visita: VisitaPendienteEntity)
+&nbsp;    /** Ruta de la foto de perfil guardada SOLO en el teléfono (almacenamiento local). */
+&nbsp;    fun fotoPerfil(usuarioId: Long): Flow&lt;String?&gt;
+&nbsp;    suspend fun guardarFotoPerfil(usuarioId: Long, ruta: String?)
+&nbsp;}
 &nbsp;
-&nbsp;    @Query(&quot;SELECT * FROM visitas_pendientes WHERE operarioId = :operarioId ORDER BY creadoEn ASC&quot;)
-&nbsp;    fun observar(operarioId: Long): Flow&lt;List&lt;VisitaPendienteEntity&gt;&gt;
+&nbsp;private val Context.dataStore by preferencesDataStore(name = &quot;sesion&quot;)
 &nbsp;
-&nbsp;    @Query(&quot;SELECT * FROM visitas_pendientes WHERE operarioId = :operarioId ORDER BY creadoEn ASC&quot;)
-&nbsp;    suspend fun obtenerTodas(operarioId: Long): List&lt;VisitaPendienteEntity&gt;
+&nbsp;/** Separado de la sesión para que la foto no se borre al cerrar sesión. */
+&nbsp;private val Context.fotosStore by preferencesDataStore(name = &quot;fotos_perfil&quot;)
 &nbsp;
-&nbsp;    @Query(&quot;SELECT solicitudId FROM visitas_pendientes WHERE operarioId = :operarioId&quot;)
-&nbsp;    suspend fun solicitudesConPendiente(operarioId: Long): List&lt;Long&gt;
+&nbsp;/** Sesión persistente con DataStore Preferences (la app recuerda al usuario). */
+&nbsp;class DataStoreSesionStore(private val context: Context) : SesionStore {
 &nbsp;
-&nbsp;    @Query(&quot;UPDATE visitas_pendientes SET ultimoError = :error WHERE idLocal = :idLocal&quot;)
-&nbsp;    suspend fun registrarError(idLocal: String, error: String?)
+&nbsp;    private object Keys {
+&nbsp;        val ID = longPreferencesKey(&quot;id&quot;)
+&nbsp;        val NOMBRE = stringPreferencesKey(&quot;nombre&quot;)
+&nbsp;        val EMAIL = stringPreferencesKey(&quot;email&quot;)
+&nbsp;        val ROL = stringPreferencesKey(&quot;rol&quot;)
+&nbsp;        val TIPO = stringPreferencesKey(&quot;tipo_operario&quot;)
+&nbsp;    }
 &nbsp;
-&nbsp;    @Query(&quot;DELETE FROM visitas_pendientes WHERE idLocal = :idLocal&quot;)
-&nbsp;    suspend fun eliminar(idLocal: String)
+&nbsp;    override val sesion: Flow&lt;Sesion?&gt; = context.dataStore.data.map { p -&gt;
+&nbsp;        val id = p[Keys.ID] ?: return@map null
+&nbsp;        val rol = p[Keys.ROL]?.let { runCatching { Rol.valueOf(it) }.getOrNull() } ?: return@map null
+&nbsp;        Sesion(
+&nbsp;            id = id,
+&nbsp;            nombre = p[Keys.NOMBRE].orEmpty(),
+&nbsp;            email = p[Keys.EMAIL].orEmpty(),
+&nbsp;            rol = rol,
+&nbsp;            tipoOperario = p[Keys.TIPO]?.let { runCatching { TipoOperario.valueOf(it) }.getOrNull() }
+&nbsp;        )
+&nbsp;    }
+&nbsp;
+&nbsp;    override suspend fun guardar(usuario: Usuario) {
+&nbsp;        context.dataStore.edit { p -&gt;
+&nbsp;            p[Keys.ID] = usuario.id
+&nbsp;            p[Keys.NOMBRE] = usuario.nombre
+&nbsp;            p[Keys.EMAIL] = usuario.email
+&nbsp;            p[Keys.ROL] = usuario.rol.name
+&nbsp;            if (usuario.tipoOperario != null) p[Keys.TIPO] = usuario.tipoOperario.name else p.remove(Keys.TIPO)
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    override suspend fun cerrar() {
+&nbsp;        context.dataStore.edit { it.clear() }
+&nbsp;    }
+&nbsp;
+&nbsp;    override fun fotoPerfil(usuarioId: Long): Flow&lt;String?&gt; =
+&nbsp;        context.fotosStore.data.map { it[stringPreferencesKey(&quot;foto_$usuarioId&quot;)] }
+&nbsp;
+&nbsp;    override suspend fun guardarFotoPerfil(usuarioId: Long, ruta: String?) {
+&nbsp;        context.fotosStore.edit { p -&gt;
+&nbsp;            val key = stringPreferencesKey(&quot;foto_$usuarioId&quot;)
+&nbsp;            if (ruta == null) p.remove(key) else p[key] = ruta
+&nbsp;        }
+&nbsp;    }
 &nbsp;}
 </code>
 </pre>
@@ -96,7 +144,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-11-26 01:06</div>
+    <div style="float:right;">generated on 2026-12-14 02:51</div>
 </div>
 </body>
 </html>

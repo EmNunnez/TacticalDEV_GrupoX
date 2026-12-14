@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>app Coverage Report > HistorialUiState</title>
+  <title>app Coverage Report > Validaciones</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -19,10 +19,10 @@
 <div class="breadCrumbs">
 Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
     <span class="separator">|</span>
-    <a href="../index.html">cl.duoc.tacticaldev.viewmodel</a>
+    <a href="../index.html">cl.duoc.tacticaldev.util</a>
 </div>
 
-<h1>Coverage Summary for Class: HistorialUiState (cl.duoc.tacticaldev.viewmodel)</h1>
+<h1>Coverage Summary for Class: Validaciones (cl.duoc.tacticaldev.util)</h1>
 
 <table class="coverageStats">
 <tr>
@@ -49,7 +49,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 </th>
 </tr>
 <tr>
-  <td class="name">HistorialUiState</td>
+  <td class="name">Validaciones</td>
 <td class="coverageStat">
   <span class="percent">
     100%
@@ -63,16 +63,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     100%
   </span>
   <span class="absValue">
-    (1/1)
-  </span>
-</td>
-    <td class="coverageStat"/>
-<td class="coverageStat">
-  <span class="percent">
-    100%
-  </span>
-  <span class="absValue">
-    (3/3)
+    (15/15)
   </span>
 </td>
 <td class="coverageStat">
@@ -80,7 +71,23 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     100%
   </span>
   <span class="absValue">
-    (21/21)
+    (72/72)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (44/44)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (305/305)
   </span>
 </td>
 </tr>
@@ -92,44 +99,92 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 
 
 <pre>
-<code class="sourceCode" id="sourceCode">&nbsp;package cl.duoc.tacticaldev.viewmodel
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.duoc.tacticaldev.util
 &nbsp;
-&nbsp;import androidx.lifecycle.ViewModel
-&nbsp;import androidx.lifecycle.viewModelScope
-&nbsp;import cl.duoc.tacticaldev.data.model.Visita
-&nbsp;import cl.duoc.tacticaldev.repository.CatalogoRepository
-&nbsp;import kotlinx.coroutines.flow.MutableStateFlow
-&nbsp;import kotlinx.coroutines.flow.StateFlow
-&nbsp;import kotlinx.coroutines.flow.asStateFlow
-&nbsp;import kotlinx.coroutines.flow.update
-&nbsp;import kotlinx.coroutines.launch
+&nbsp;/**
+&nbsp; * Reglas de validación de formularios. Cada función devuelve null si el valor es válido
+&nbsp; * o el mensaje de error que se muestra en el supportingText del campo.
+&nbsp; * Son las mismas reglas que aplican los microservicios.
+&nbsp; */
+&nbsp;object Validaciones {
 &nbsp;
-&nbsp;data class HistorialUiState(
-<b class="fc">&nbsp;    val cargando: Boolean = true,</b>
-<b class="fc">&nbsp;    val visitas: List&lt;Visita&gt; = emptyList(),</b>
-<b class="fc">&nbsp;    val error: String? = null</b>
-&nbsp;)
+<b class="fc">&nbsp;    private val REGEX_EMAIL = Regex(&quot;^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$&quot;)</b>
+<b class="fc">&nbsp;    private val REGEX_TELEFONO = Regex(&quot;^\\+?[0-9]{8,12}$&quot;)</b>
+<b class="fc">&nbsp;    private val REGEX_CODIGO_EQUIPO = Regex(&quot;^[A-Za-z]{2}-\\d{4}$&quot;)</b>
 &nbsp;
-&nbsp;/** Historial único y consultable de un activo (reemplaza WhatsApp/Excel/papel). */
-&nbsp;class HistorialViewModel(
-&nbsp;    private val catalogo: CatalogoRepository,
-&nbsp;    private val equipoId: Long
-&nbsp;) : ViewModel() {
-&nbsp;
-&nbsp;    private val _estado = MutableStateFlow(HistorialUiState())
-&nbsp;    val estado: StateFlow&lt;HistorialUiState&gt; = _estado.asStateFlow()
-&nbsp;
-&nbsp;    init {
-&nbsp;        cargar()
+<b class="fc">&nbsp;    fun nombre(valor: String): String? = when {</b>
+<b class="fc">&nbsp;        valor.isBlank() -&gt; &quot;El nombre es obligatorio&quot;</b>
+<b class="fc">&nbsp;        valor.trim().length &lt; 3 -&gt; &quot;Debe tener al menos 3 caracteres&quot;</b>
+<b class="fc">&nbsp;        valor.trim().length &gt; 80 -&gt; &quot;Máximo 80 caracteres&quot;</b>
+<b class="fc">&nbsp;        else -&gt; null</b>
 &nbsp;    }
 &nbsp;
-&nbsp;    fun cargar() {
-&nbsp;        _estado.update { it.copy(cargando = true, error = null) }
-&nbsp;        viewModelScope.launch {
-&nbsp;            catalogo.historial(equipoId)
-&nbsp;                .onSuccess { l -&gt; _estado.update { it.copy(cargando = false, visitas = l) } }
-&nbsp;                .onFailure { e -&gt; _estado.update { it.copy(cargando = false, error = e.message) } }
-&nbsp;        }
+<b class="fc">&nbsp;    fun email(valor: String): String? = when {</b>
+<b class="fc">&nbsp;        valor.isBlank() -&gt; &quot;El correo es obligatorio&quot;</b>
+<b class="fc">&nbsp;        !REGEX_EMAIL.matches(valor.trim()) -&gt; &quot;Formato de correo inválido&quot;</b>
+<b class="fc">&nbsp;        else -&gt; null</b>
+&nbsp;    }
+&nbsp;
+<b class="fc">&nbsp;    fun password(valor: String): String? = when {</b>
+<b class="fc">&nbsp;        valor.isBlank() -&gt; &quot;La contraseña es obligatoria&quot;</b>
+<b class="fc">&nbsp;        valor.length &lt; 8 -&gt; &quot;Debe tener al menos 8 caracteres&quot;</b>
+<b class="fc">&nbsp;        !valor.any { it.isLetter() } || !valor.any { it.isDigit() } -&gt; &quot;Debe incluir letras y números&quot;</b>
+<b class="fc">&nbsp;        else -&gt; null</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /** En edición la contraseña es opcional: vacía = se mantiene la actual. */
+<b class="fc">&nbsp;    fun passwordOpcional(valor: String): String? = if (valor.isEmpty()) null else password(valor)</b>
+&nbsp;
+<b class="fc">&nbsp;    fun confirmarPassword(password: String, confirmacion: String): String? = when {</b>
+<b class="fc">&nbsp;        confirmacion.isBlank() -&gt; &quot;Confirme la contraseña&quot;</b>
+<b class="fc">&nbsp;        password != confirmacion -&gt; &quot;Las contraseñas no coinciden&quot;</b>
+<b class="fc">&nbsp;        else -&gt; null</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Opcional; si se ingresa debe tener 8 a 12 dígitos. */
+&nbsp;    fun telefono(valor: String): String? =
+<b class="fc">&nbsp;        if (valor.isBlank() || REGEX_TELEFONO.matches(valor.trim())) null else &quot;Teléfono inválido (8 a 12 dígitos)&quot;</b>
+&nbsp;
+&nbsp;    /** Obligatorio cuando se usa para recuperar la contraseña (registro y perfil). */
+&nbsp;    fun telefonoObligatorio(valor: String): String? =
+<b class="fc">&nbsp;        if (valor.isBlank()) &quot;El teléfono es obligatorio&quot; else telefono(valor)</b>
+&nbsp;
+&nbsp;    fun obligatorio(valor: String, campo: String): String? =
+<b class="fc">&nbsp;        if (valor.isBlank()) &quot;$campo es obligatorio&quot; else null</b>
+&nbsp;
+<b class="fc">&nbsp;    fun descripcion(valor: String): String? = when {</b>
+<b class="fc">&nbsp;        valor.isBlank() -&gt; &quot;La descripción es obligatoria&quot;</b>
+<b class="fc">&nbsp;        valor.trim().length &lt; 10 -&gt; &quot;Describa con al menos 10 caracteres&quot;</b>
+<b class="fc">&nbsp;        valor.trim().length &gt; 500 -&gt; &quot;Máximo 500 caracteres&quot;</b>
+<b class="fc">&nbsp;        else -&gt; null</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    fun latitud(valor: String): String? {
+<b class="fc">&nbsp;        val n = valor.replace(&#39;,&#39;, &#39;.&#39;).toDoubleOrNull() ?: return &quot;Latitud inválida&quot;</b>
+<b class="fc">&nbsp;        return if (n in -90.0..90.0) null else &quot;Debe estar entre -90 y 90&quot;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    fun longitud(valor: String): String? {
+<b class="fc">&nbsp;        val n = valor.replace(&#39;,&#39;, &#39;.&#39;).toDoubleOrNull() ?: return &quot;Longitud inválida&quot;</b>
+<b class="fc">&nbsp;        return if (n in -180.0..180.0) null else &quot;Debe estar entre -180 y 180&quot;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    fun radio(valor: String): String? {
+<b class="fc">&nbsp;        val n = valor.toIntOrNull() ?: return &quot;Ingrese un número entero&quot;</b>
+<b class="fc">&nbsp;        return if (n in 20..1000) null else &quot;Debe estar entre 20 y 1000 metros&quot;</b>
+&nbsp;    }
+&nbsp;
+<b class="fc">&nbsp;    fun codigoEquipo(valor: String): String? = when {</b>
+<b class="fc">&nbsp;        valor.isBlank() -&gt; &quot;El código es obligatorio&quot;</b>
+<b class="fc">&nbsp;        !REGEX_CODIGO_EQUIPO.matches(valor.trim()) -&gt; &quot;Formato XX-0000 (ej. VF-0001)&quot;</b>
+<b class="fc">&nbsp;        else -&gt; null</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Si el equipo quedó con falla, la observación es obligatoria (trazabilidad de la falla). */
+<b class="fc">&nbsp;    fun observacionVisita(valor: String, equipoConFalla: Boolean): String? = when {</b>
+<b class="fc">&nbsp;        valor.trim().length &gt; 500 -&gt; &quot;Máximo 500 caracteres&quot;</b>
+<b class="fc">&nbsp;        equipoConFalla &amp;&amp; valor.trim().length &lt; 10 -&gt; &quot;Describa la falla (mínimo 10 caracteres)&quot;</b>
+<b class="fc">&nbsp;        else -&gt; null</b>
 &nbsp;    }
 &nbsp;}
 </code>
@@ -155,7 +210,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-11-26 01:06</div>
+    <div style="float:right;">generated on 2026-12-14 02:51</div>
 </div>
 </body>
 </html>

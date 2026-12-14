@@ -17,9 +17,16 @@ interface SesionStore {
     val sesion: Flow<Sesion?>
     suspend fun guardar(usuario: Usuario)
     suspend fun cerrar()
+
+    /** Ruta de la foto de perfil guardada SOLO en el teléfono (almacenamiento local). */
+    fun fotoPerfil(usuarioId: Long): Flow<String?>
+    suspend fun guardarFotoPerfil(usuarioId: Long, ruta: String?)
 }
 
 private val Context.dataStore by preferencesDataStore(name = "sesion")
+
+/** Separado de la sesión para que la foto no se borre al cerrar sesión. */
+private val Context.fotosStore by preferencesDataStore(name = "fotos_perfil")
 
 /** Sesión persistente con DataStore Preferences (la app recuerda al usuario). */
 class DataStoreSesionStore(private val context: Context) : SesionStore {
@@ -56,5 +63,15 @@ class DataStoreSesionStore(private val context: Context) : SesionStore {
 
     override suspend fun cerrar() {
         context.dataStore.edit { it.clear() }
+    }
+
+    override fun fotoPerfil(usuarioId: Long): Flow<String?> =
+        context.fotosStore.data.map { it[stringPreferencesKey("foto_$usuarioId")] }
+
+    override suspend fun guardarFotoPerfil(usuarioId: Long, ruta: String?) {
+        context.fotosStore.edit { p ->
+            val key = stringPreferencesKey("foto_$usuarioId")
+            if (ruta == null) p.remove(key) else p[key] = ruta
+        }
     }
 }

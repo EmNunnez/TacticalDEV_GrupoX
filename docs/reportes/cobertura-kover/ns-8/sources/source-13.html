@@ -1,0 +1,273 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > PerfilErrores</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">cl.duoc.tacticaldev.viewmodel</a>
+</div>
+
+<h1>Coverage Summary for Class: PerfilErrores (cl.duoc.tacticaldev.viewmodel)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">PerfilErrores</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (5/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (35/35)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package cl.duoc.tacticaldev.viewmodel
+&nbsp;
+&nbsp;import androidx.lifecycle.ViewModel
+&nbsp;import androidx.lifecycle.viewModelScope
+&nbsp;import cl.duoc.tacticaldev.data.model.Usuario
+&nbsp;import cl.duoc.tacticaldev.domain.PerfilRol
+&nbsp;import cl.duoc.tacticaldev.repository.AuthRepository
+&nbsp;import cl.duoc.tacticaldev.util.AlmacenFotos
+&nbsp;import cl.duoc.tacticaldev.util.Validaciones
+&nbsp;import kotlinx.coroutines.flow.MutableStateFlow
+&nbsp;import kotlinx.coroutines.flow.StateFlow
+&nbsp;import kotlinx.coroutines.flow.asStateFlow
+&nbsp;import kotlinx.coroutines.flow.update
+&nbsp;import kotlinx.coroutines.launch
+&nbsp;
+&nbsp;data class PerfilErrores(
+<b class="fc">&nbsp;    val nombre: String? = null,</b>
+<b class="fc">&nbsp;    val telefono: String? = null,</b>
+<b class="fc">&nbsp;    val actual: String? = null,</b>
+<b class="fc">&nbsp;    val nueva: String? = null,</b>
+<b class="fc">&nbsp;    val confirmar: String? = null</b>
+&nbsp;)
+&nbsp;
+&nbsp;data class PerfilUiState(
+&nbsp;    val cargando: Boolean = true,
+&nbsp;    val usuario: Usuario? = null,
+&nbsp;    val nombre: String = &quot;&quot;,
+&nbsp;    val telefono: String = &quot;&quot;,
+&nbsp;    val actual: String = &quot;&quot;,
+&nbsp;    val nueva: String = &quot;&quot;,
+&nbsp;    val confirmar: String = &quot;&quot;,
+&nbsp;    /** Ruta de la foto guardada en el teléfono (DataStore + almacenamiento interno). */
+&nbsp;    val foto: String? = null,
+&nbsp;    val errores: PerfilErrores = PerfilErrores(),
+&nbsp;    val guardando: Boolean = false,
+&nbsp;    val error: String? = null,
+&nbsp;    val mensaje: String? = null
+&nbsp;) {
+&nbsp;    /** Perfil del rol (polimorfismo): permisos y título según el rol del usuario. */
+&nbsp;    val perfil: PerfilRol? get() = usuario?.let { PerfilRol.de(it.rol, it.tipoOperario) }
+&nbsp;
+&nbsp;    val hayCambios get() = usuario != null &amp;&amp; (nombre.trim() != usuario.nombre || telefono.trim() != usuario.telefono.orEmpty())
+&nbsp;}
+&nbsp;
+&nbsp;/**
+&nbsp; * Mi perfil (todos los roles):
+&nbsp; *  - datos del perfil -&gt; backend (almacenamiento EXTERNO, MariaDB en AWS)
+&nbsp; *  - foto de perfil   -&gt; solo en el teléfono (almacenamiento LOCAL, DataStore)
+&nbsp; */
+&nbsp;class PerfilViewModel(
+&nbsp;    private val auth: AuthRepository,
+&nbsp;    private val almacen: AlmacenFotos,
+&nbsp;    private val usuarioId: Long
+&nbsp;) : ViewModel() {
+&nbsp;
+&nbsp;    private val _estado = MutableStateFlow(PerfilUiState())
+&nbsp;    val estado: StateFlow&lt;PerfilUiState&gt; = _estado.asStateFlow()
+&nbsp;
+&nbsp;    init {
+&nbsp;        viewModelScope.launch {
+&nbsp;            auth.fotoPerfil(usuarioId).collect { ruta -&gt; _estado.update { it.copy(foto = ruta) } }
+&nbsp;        }
+&nbsp;        cargar()
+&nbsp;    }
+&nbsp;
+&nbsp;    fun cargar() {
+&nbsp;        _estado.update { it.copy(cargando = true, error = null) }
+&nbsp;        viewModelScope.launch {
+&nbsp;            auth.obtenerPerfil(usuarioId)
+&nbsp;                .onSuccess { u -&gt; _estado.update { it.conUsuario(u).copy(cargando = false) } }
+&nbsp;                .onFailure { e -&gt; _estado.update { it.copy(cargando = false, error = e.message) } }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    fun onNombre(v: String) = _estado.update { it.copy(nombre = v, errores = it.errores.copy(nombre = null)) }
+&nbsp;    fun onTelefono(v: String) = _estado.update { it.copy(telefono = v, errores = it.errores.copy(telefono = null)) }
+&nbsp;    fun onActual(v: String) = _estado.update { it.copy(actual = v, errores = it.errores.copy(actual = null)) }
+&nbsp;    fun onNueva(v: String) = _estado.update { it.copy(nueva = v, errores = it.errores.copy(nueva = null)) }
+&nbsp;    fun onConfirmar(v: String) = _estado.update { it.copy(confirmar = v, errores = it.errores.copy(confirmar = null)) }
+&nbsp;
+&nbsp;    // ---------- Datos (backend) ----------
+&nbsp;
+&nbsp;    fun validarDatos(): Boolean {
+&nbsp;        val s = _estado.value
+&nbsp;        val e = s.errores.copy(nombre = Validaciones.nombre(s.nombre), telefono = Validaciones.telefonoObligatorio(s.telefono))
+&nbsp;        _estado.update { it.copy(errores = e) }
+&nbsp;        return e.nombre == null &amp;&amp; e.telefono == null
+&nbsp;    }
+&nbsp;
+&nbsp;    fun guardarDatos() {
+&nbsp;        if (_estado.value.guardando || !validarDatos()) return
+&nbsp;        val s = _estado.value
+&nbsp;        _estado.update { it.copy(guardando = true, error = null) }
+&nbsp;        viewModelScope.launch {
+&nbsp;            auth.actualizarPerfil(usuarioId, s.nombre, s.telefono)
+&nbsp;                .onSuccess { u -&gt; _estado.update { it.conUsuario(u).copy(guardando = false, mensaje = &quot;Perfil actualizado&quot;) } }
+&nbsp;                .onFailure { e -&gt; _estado.update { it.copy(guardando = false, error = e.message) } }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // ---------- Contraseña (backend) ----------
+&nbsp;
+&nbsp;    fun validarPassword(): Boolean {
+&nbsp;        val s = _estado.value
+&nbsp;        val e = s.errores.copy(
+&nbsp;            actual = if (s.actual.isBlank()) &quot;Ingrese su contraseña actual&quot; else null,
+&nbsp;            nueva = Validaciones.password(s.nueva) ?: if (s.nueva == s.actual) &quot;Debe ser distinta a la actual&quot; else null,
+&nbsp;            confirmar = Validaciones.confirmarPassword(s.nueva, s.confirmar)
+&nbsp;        )
+&nbsp;        _estado.update { it.copy(errores = e) }
+&nbsp;        return e.actual == null &amp;&amp; e.nueva == null &amp;&amp; e.confirmar == null
+&nbsp;    }
+&nbsp;
+&nbsp;    fun cambiarPassword() {
+&nbsp;        if (_estado.value.guardando || !validarPassword()) return
+&nbsp;        val s = _estado.value
+&nbsp;        _estado.update { it.copy(guardando = true, error = null) }
+&nbsp;        viewModelScope.launch {
+&nbsp;            auth.cambiarPassword(usuarioId, s.actual, s.nueva)
+&nbsp;                .onSuccess {
+&nbsp;                    _estado.update { it.copy(guardando = false, actual = &quot;&quot;, nueva = &quot;&quot;, confirmar = &quot;&quot;, mensaje = &quot;Contraseña actualizada&quot;) }
+&nbsp;                }
+&nbsp;                .onFailure { e -&gt; _estado.update { it.copy(guardando = false, error = e.message) } }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    // ---------- Foto (local) ----------
+&nbsp;
+&nbsp;    fun onFotoSeleccionada(uri: String) {
+&nbsp;        viewModelScope.launch {
+&nbsp;            val ruta = almacen.guardarFotoPerfil(uri, usuarioId)
+&nbsp;            if (ruta == null) {
+&nbsp;                _estado.update { it.copy(error = &quot;No se pudo guardar la foto&quot;) }
+&nbsp;            } else {
+&nbsp;                auth.guardarFotoPerfil(usuarioId, ruta)
+&nbsp;                _estado.update { it.copy(mensaje = &quot;Foto guardada en el teléfono&quot;) }
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    fun quitarFoto() {
+&nbsp;        viewModelScope.launch { auth.guardarFotoPerfil(usuarioId, null) }
+&nbsp;    }
+&nbsp;
+&nbsp;    fun limpiarMensajes() = _estado.update { it.copy(error = null, mensaje = null) }
+&nbsp;
+&nbsp;    private fun PerfilUiState.conUsuario(u: Usuario) = copy(
+&nbsp;        usuario = u,
+&nbsp;        nombre = u.nombre,
+&nbsp;        telefono = u.telefono.orEmpty()
+&nbsp;    )
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-14 02:51</div>
+</div>
+</body>
+</html>

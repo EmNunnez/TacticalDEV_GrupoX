@@ -73,4 +73,19 @@ class LoginScreenTest {
         }
         compose.onNodeWithTag("botonLogin").assertIsNotEnabled()
     }
+
+    @Test
+    fun enlaceRecuperarContrasena() {
+        var recuperar = false
+        compose.setContent {
+            TacticalTheme {
+                LoginContenido(
+                    estado = LoginUiState(), onEmail = {}, onPassword = {}, onLogin = {}, onIrRegistro = {},
+                    onRecuperar = { recuperar = true }
+                )
+            }
+        }
+        compose.onNodeWithText("¿Olvidaste tu contraseña?").performClick()
+        assertTrue(recuperar)
+    }
 }

@@ -19,3 +19,8 @@ interface LocationProvider {
 interface ImageEncoder {
     suspend fun codificar(uri: String): String?
 }
+
+/** Copia una foto (cámara o galería) al almacenamiento interno de la app y devuelve su ruta. */
+interface AlmacenFotos {
+    suspend fun guardarFotoPerfil(uri: String, usuarioId: Long): String?
+}

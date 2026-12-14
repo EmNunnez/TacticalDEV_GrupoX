@@ -6,12 +6,6 @@ import retrofit2.HttpException
 import retrofit2.Response
 import java.io.IOException
 
-/** Error de negocio devuelto por un microservicio (400, 404, 409...). */
-class ApiException(message: String, val codigo: Int) : Exception(message)
-
-/** No se pudo contactar al servidor (sin internet, servidor apagado, timeout). */
-class SinConexionException : IOException("Sin conexión con el servidor. Verifique su red")
-
 private val gson = Gson()
 
 /** Extrae el campo "mensaje" del cuerpo de error JSON. */
@@ -20,15 +14,20 @@ internal fun mensajeDeError(cuerpo: String?, codigo: Int): String {
     return if (!mensaje.isNullOrBlank()) mensaje else "Error del servidor ($codigo)"
 }
 
-/** Ejecuta una llamada Retrofit y convierte las excepciones en un Result con mensaje legible. */
+/**
+ * Ejecuta una llamada Retrofit y convierte cada excepción específica (try-catch por tipo)
+ * en una [AppException] con un mensaje legible para la interfaz.
+ */
 suspend fun <T> safeCall(bloque: suspend () -> T): Result<T> = try {
     Result.success(bloque())
 } catch (e: HttpException) {
     Result.failure(ApiException(mensajeDeError(e.response()?.errorBody()?.string(), e.code()), e.code()))
 } catch (e: IOException) {
     Result.failure(SinConexionException())
+} catch (e: AppException) {
+    Result.failure(e)
 } catch (e: Exception) {
-    Result.failure(Exception(e.message ?: "Error inesperado"))
+    Result.failure(ErrorInesperadoException(e.message ?: "Error inesperado"))
 }
 
 /** Para endpoints DELETE que devuelven Response<Unit> (204 sin cuerpo). */

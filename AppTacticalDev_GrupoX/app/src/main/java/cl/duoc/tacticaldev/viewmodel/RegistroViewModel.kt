@@ -51,7 +51,7 @@ class RegistroViewModel(private val auth: AuthRepository) : ViewModel() {
         val errores = RegistroErrores(
             nombre = Validaciones.nombre(s.nombre),
             email = Validaciones.email(s.email),
-            telefono = Validaciones.telefono(s.telefono),
+            telefono = Validaciones.telefonoObligatorio(s.telefono),
             password = Validaciones.password(s.password),
             confirmar = Validaciones.confirmarPassword(s.password, s.confirmar),
             terminos = if (s.aceptaTerminos) null else "Debe aceptar el uso de cámara y ubicación"

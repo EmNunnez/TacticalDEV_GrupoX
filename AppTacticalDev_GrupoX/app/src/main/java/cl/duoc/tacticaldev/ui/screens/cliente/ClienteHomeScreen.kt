@@ -31,6 +31,7 @@ fun ClienteHomeScreen(
     onRecargado: () -> Unit,
     onNuevaSolicitud: () -> Unit,
     onHistorial: (Long, String) -> Unit,
+    onPerfil: () -> Unit = {},
     onCerrarSesion: () -> Unit
 ) {
     val vm = tacticalViewModel(key = "cliente-${sesion.id}") {
@@ -50,6 +51,7 @@ fun ClienteHomeScreen(
         sesion = sesion,
         onCerrarSesion = onCerrarSesion,
         snackbarHost = snackbar,
+        onPerfil = onPerfil,
         acciones = { IconButton(onClick = vm::cargar) { Icon(Icons.Filled.Refresh, "Actualizar") } },
         bottomBar = {
             NavigationBar {

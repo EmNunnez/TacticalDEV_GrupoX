@@ -14,7 +14,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import cl.duoc.tacticaldev.data.model.Sesion
+import cl.duoc.tacticaldev.domain.Permiso
+import cl.duoc.tacticaldev.domain.PerfilRol
+import cl.duoc.tacticaldev.ui.screens.admin.AdminHomeScreen
 import cl.duoc.tacticaldev.ui.screens.auth.LoginScreen
+import cl.duoc.tacticaldev.ui.screens.auth.RecuperarPasswordScreen
+import cl.duoc.tacticaldev.ui.screens.comun.PerfilScreen
 import cl.duoc.tacticaldev.ui.screens.auth.RegistroScreen
 import cl.duoc.tacticaldev.ui.screens.auth.SplashScreen
 import cl.duoc.tacticaldev.ui.screens.cliente.ClienteHomeScreen
@@ -65,7 +70,14 @@ fun AppNavigation() {
         composable(Rutas.Splash.ruta) { SplashScreen() }
 
         composable(Rutas.Login.ruta) {
-            LoginScreen(onIrRegistro = { nav.navigate(Rutas.Registro.ruta) })
+            LoginScreen(
+                onIrRegistro = { nav.navigate(Rutas.Registro.ruta) },
+                onRecuperar = { nav.navigate(Rutas.RecuperarPassword.ruta) }
+            )
+        }
+
+        composable(Rutas.RecuperarPassword.ruta) {
+            RecuperarPasswordScreen(onVolver = { nav.popBackStack() })
         }
 
         composable(Rutas.Registro.ruta) {
@@ -82,6 +94,7 @@ fun AppNavigation() {
                 onRecargado = listo,
                 onNuevaSolicitud = { nav.navigate(Rutas.NuevaSolicitud.ruta) },
                 onHistorial = { id, codigo -> nav.navigate(Rutas.Historial.crear(id, codigo)) },
+                onPerfil = { nav.navigate(Rutas.Perfil.ruta) },
                 onCerrarSesion = sesionVm::cerrarSesion
             )
         }
@@ -104,6 +117,7 @@ fun AppNavigation() {
                 onRecargado = listo,
                 onRegistrarVisita = { id -> nav.navigate(Rutas.RegistrarVisita.crear(id)) },
                 onVerVisita = { id -> nav.navigate(Rutas.DetalleVisita.crear(id)) },
+                onPerfil = { nav.navigate(Rutas.Perfil.ruta) },
                 onCerrarSesion = sesionVm::cerrarSesion
             )
         }
@@ -129,10 +143,25 @@ fun AppNavigation() {
                 recargar = recargar,
                 onRecargado = listo,
                 onVerVisita = { id -> nav.navigate(Rutas.DetalleVisita.crear(id)) },
+                onHistorial = { id, codigo -> nav.navigate(Rutas.Historial.crear(id, codigo)) },
+                onPerfil = { nav.navigate(Rutas.Perfil.ruta) },
+                onCerrarSesion = sesionVm::cerrarSesion
+            )
+        }
+
+        // ---------------- ADMINISTRADOR ----------------
+        composable(Rutas.AdminHome.ruta) { entry ->
+            val s = sesion ?: return@composable
+            val (recargar, listo) = entry.banderaRecarga()
+            AdminHomeScreen(
+                sesion = s,
+                recargar = recargar,
+                onRecargado = listo,
                 onFormPunto = { id -> nav.navigate(Rutas.FormPunto.crear(id)) },
                 onFormEquipo = { id -> nav.navigate(Rutas.FormEquipo.crear(id)) },
                 onFormUsuario = { id -> nav.navigate(Rutas.FormUsuario.crear(id)) },
                 onHistorial = { id, codigo -> nav.navigate(Rutas.Historial.crear(id, codigo)) },
+                onPerfil = { nav.navigate(Rutas.Perfil.ruta) },
                 onCerrarSesion = sesionVm::cerrarSesion
             )
         }
@@ -159,6 +188,10 @@ fun AppNavigation() {
         }
 
         // ---------------- COMPARTIDAS ----------------
+        composable(Rutas.Perfil.ruta) {
+            val s = sesion ?: return@composable
+            PerfilScreen(usuarioId = s.id, onVolver = { nav.popBackStack() })
+        }
         composable(
             Rutas.DetalleVisita.ruta,
             arguments = listOf(navArgument("visitaId") { type = NavType.LongType })
@@ -166,7 +199,7 @@ fun AppNavigation() {
             val s = sesion ?: return@composable
             DetalleVisitaScreen(
                 visitaId = entry.arguments?.getLong("visitaId") ?: 0L,
-                puedeValidar = s.rol == cl.duoc.tacticaldev.data.model.Rol.SUPERVISOR,
+                puedeValidar = PerfilRol.de(s).puede(Permiso.VALIDAR_VISITAS),
                 onTerminado = { nav.volverRecargando() },
                 onVolver = { nav.popBackStack() }
             )

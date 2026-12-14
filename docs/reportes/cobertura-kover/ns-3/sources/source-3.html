@@ -110,14 +110,11 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 <pre>
 <code class="sourceCode" id="sourceCode">&nbsp;package cl.duoc.tacticaldev.data.remote
 &nbsp;
-&nbsp;import cl.duoc.tacticaldev.data.model.LoginRequest
-&nbsp;import cl.duoc.tacticaldev.data.model.Rol
-&nbsp;import cl.duoc.tacticaldev.data.model.Usuario
-&nbsp;import cl.duoc.tacticaldev.data.model.UsuarioRequest
+&nbsp;import cl.duoc.tacticaldev.data.model.*
 &nbsp;import retrofit2.Response
 &nbsp;import retrofit2.http.*
 &nbsp;
-&nbsp;/** Endpoints del microservicio ms-usuarios (puerto 8081). */
+&nbsp;/** Endpoints del microservicio ms-usuarios en AWS (puerto 8081). */
 &nbsp;interface ApiUsuarios {
 &nbsp;
 &nbsp;    @POST(&quot;api/auth/login&quot;)
@@ -125,6 +122,15 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 &nbsp;
 &nbsp;    @POST(&quot;api/auth/registro&quot;)
 &nbsp;    suspend fun registro(@Body req: UsuarioRequest): Usuario
+&nbsp;
+&nbsp;    @POST(&quot;api/auth/recuperar&quot;)
+&nbsp;    suspend fun recuperar(@Body req: RecuperarPasswordRequest): MensajeResponse
+&nbsp;
+&nbsp;    @PUT(&quot;api/usuarios/{id}/perfil&quot;)
+&nbsp;    suspend fun actualizarPerfil(@Path(&quot;id&quot;) id: Long, @Body req: PerfilRequest): Usuario
+&nbsp;
+&nbsp;    @PUT(&quot;api/usuarios/{id}/password&quot;)
+&nbsp;    suspend fun cambiarPassword(@Path(&quot;id&quot;) id: Long, @Body req: CambioPasswordRequest): Response&lt;Unit&gt;
 &nbsp;
 &nbsp;    @GET(&quot;api/usuarios&quot;)
 <b class="fc">&nbsp;    suspend fun listar(@Query(&quot;rol&quot;) rol: Rol? = null): List&lt;Usuario&gt;</b>
@@ -164,7 +170,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-11-26 01:06</div>
+    <div style="float:right;">generated on 2026-12-14 02:51</div>
 </div>
 </body>
 </html>

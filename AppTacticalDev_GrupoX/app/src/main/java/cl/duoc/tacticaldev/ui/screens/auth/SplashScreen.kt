@@ -36,7 +36,7 @@ fun SplashScreen() {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(Icons.Filled.AcUnit, null, Modifier.size(96.dp).scale(escala), tint = Color.White)
+        cl.duoc.tacticaldev.ui.components.LogoTacticalDev(tamano = 120.dp, modifier = Modifier.scale(escala))
         Spacer(Modifier.height(16.dp))
         Text("TacticalDEV", style = MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.Bold)
         Text("Trazabilidad de visitas en terreno", color = Color.White.copy(alpha = 0.8f))

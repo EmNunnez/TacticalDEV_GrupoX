@@ -8,5 +8,6 @@
 /captures
 .externalNativeBuild
 .cxx
-# NOTA: la rúbrica exige subir el .jks y su configuración al repositorio,
-# por eso keystore.properties y keystore/*.jks NO están ignorados.
+# Firma: el .jks y la configuración (signingConfigs en app/build.gradle.kts) SÍ se suben.
+# Las contraseñas NO: viven solo en keystore.properties local.
+keystore.properties

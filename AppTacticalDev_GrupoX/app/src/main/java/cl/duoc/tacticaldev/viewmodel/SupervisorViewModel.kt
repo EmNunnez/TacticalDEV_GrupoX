@@ -3,6 +3,7 @@ package cl.duoc.tacticaldev.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.tacticaldev.data.model.*
+import cl.duoc.tacticaldev.domain.PerfilRol
 import cl.duoc.tacticaldev.repository.CatalogoRepository
 import cl.duoc.tacticaldev.repository.SolicitudRepository
 import cl.duoc.tacticaldev.repository.UsuarioRepository
@@ -67,14 +68,9 @@ class SupervisorViewModel(
 
     fun cambiarFiltro(estado: EstadoSolicitud?) = _estado.update { it.copy(filtro = estado) }
 
-    /** Misma regla que el backend: quién puede atender cada tipo de solicitud. */
+    /** Polimorfismo: cada operario (PerfilRol.Operario) decide si puede atender el tipo de solicitud. */
     fun operariosCompatibles(tipo: TipoSolicitud): List<Usuario> = _estado.value.operarios.filter { u ->
-        u.activo && when (tipo) {
-            TipoSolicitud.REPARACION -> u.tipoOperario == TipoOperario.TECNICO
-            TipoSolicitud.EQUIPO_NUEVO, TipoSolicitud.RETIRO ->
-                u.tipoOperario == TipoOperario.VENDEDOR || u.tipoOperario == TipoOperario.TRANSPORTISTA
-            TipoSolicitud.REVISION -> true
-        }
+        u.activo && PerfilRol.de(u.rol, u.tipoOperario).puedeAtender(tipo)
     }
 
     /** Equipos de bodega que sirven para una solicitud de EQUIPO_NUEVO. */

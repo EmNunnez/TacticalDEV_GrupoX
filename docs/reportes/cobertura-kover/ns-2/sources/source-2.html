@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>app Coverage Report > Clima</title>
+  <title>app Coverage Report > CambioPasswordRequest</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,7 +22,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     <a href="../index.html">cl.duoc.tacticaldev.data.model</a>
 </div>
 
-<h1>Coverage Summary for Class: Clima (cl.duoc.tacticaldev.data.model)</h1>
+<h1>Coverage Summary for Class: CambioPasswordRequest (cl.duoc.tacticaldev.data.model)</h1>
 
 <table class="coverageStats">
 <tr>
@@ -49,7 +49,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 </th>
 </tr>
 <tr>
-  <td class="name">Clima</td>
+  <td class="name">CambioPasswordRequest</td>
 <td class="coverageStat">
   <span class="percent">
     100%
@@ -72,7 +72,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     100%
   </span>
   <span class="absValue">
-    (5/5)
+    (1/1)
   </span>
 </td>
 <td class="coverageStat">
@@ -80,7 +80,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     100%
   </span>
   <span class="absValue">
-    (22/22)
+    (12/12)
   </span>
 </td>
 </tr>
@@ -94,30 +94,50 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 <pre>
 <code class="sourceCode" id="sourceCode">&nbsp;package cl.duoc.tacticaldev.data.model
 &nbsp;
-&nbsp;import com.google.gson.annotations.SerializedName
-&nbsp;
-&nbsp;/** Respuesta de la API externa Open-Meteo (https://open-meteo.com, sin API key). */
-&nbsp;data class ClimaResponse(
-&nbsp;    val latitude: Double?,
-&nbsp;    val longitude: Double?,
-&nbsp;    val current: ClimaActual?
+&nbsp;data class Usuario(
+&nbsp;    val id: Long,
+&nbsp;    val nombre: String,
+&nbsp;    val email: String,
+&nbsp;    val telefono: String?,
+&nbsp;    val rol: Rol,
+&nbsp;    val tipoOperario: TipoOperario?,
+&nbsp;    val activo: Boolean
 &nbsp;)
 &nbsp;
-&nbsp;data class ClimaActual(
-&nbsp;    val time: String?,
-&nbsp;    @SerializedName(&quot;temperature_2m&quot;) val temperatura: Double?,
-&nbsp;    @SerializedName(&quot;relative_humidity_2m&quot;) val humedad: Int?,
-&nbsp;    @SerializedName(&quot;weather_code&quot;) val codigoClima: Int?
+&nbsp;data class LoginRequest(val email: String, val password: String)
+&nbsp;
+&nbsp;data class UsuarioRequest(
+&nbsp;    val nombre: String,
+&nbsp;    val email: String,
+&nbsp;    val password: String?,
+&nbsp;    val telefono: String?,
+&nbsp;    val rol: Rol,
+&nbsp;    val tipoOperario: TipoOperario?,
+&nbsp;    val activo: Boolean? = true
 &nbsp;)
 &nbsp;
-&nbsp;/** Modelo que usa la UI. */
-<b class="fc">&nbsp;data class Clima(</b>
-<b class="fc">&nbsp;    val temperatura: Double,</b>
-<b class="fc">&nbsp;    val humedad: Int?,</b>
-<b class="fc">&nbsp;    val descripcion: String,</b>
-&nbsp;    /** Sobre 30 °C aumenta el riesgo de falla en equipos de frío. */
-<b class="fc">&nbsp;    val riesgoAltaTemperatura: Boolean</b>
+&nbsp;/** Lo que se guarda en DataStore al iniciar sesión. */
+&nbsp;data class Sesion(
+&nbsp;    val id: Long,
+&nbsp;    val nombre: String,
+&nbsp;    val email: String,
+&nbsp;    val rol: Rol,
+&nbsp;    val tipoOperario: TipoOperario?
 &nbsp;)
+&nbsp;
+&nbsp;/** Formato de error que devuelven los microservicios: {&quot;mensaje&quot;: &quot;...&quot;} */
+&nbsp;data class ErrorResponse(val mensaje: String?)
+&nbsp;
+&nbsp;/** Recuperar contraseña: correo + teléfono registrados y la nueva contraseña. */
+&nbsp;data class RecuperarPasswordRequest(val email: String, val telefono: String, val nuevaPassword: String)
+&nbsp;
+&nbsp;/** Datos que el usuario puede cambiar de su propio perfil. */
+&nbsp;data class PerfilRequest(val nombre: String, val telefono: String)
+&nbsp;
+<b class="fc">&nbsp;data class CambioPasswordRequest(val actual: String, val nueva: String)</b>
+&nbsp;
+&nbsp;/** Respuesta de confirmación del backend: {&quot;mensaje&quot;: &quot;...&quot;} */
+&nbsp;data class MensajeResponse(val mensaje: String?)
 </code>
 </pre>
 </div>
@@ -141,7 +161,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-11-26 01:06</div>
+    <div style="float:right;">generated on 2026-12-14 02:51</div>
 </div>
 </body>
 </html>

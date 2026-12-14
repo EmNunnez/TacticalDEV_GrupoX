@@ -1,13 +1,10 @@
 package cl.duoc.tacticaldev.data.remote
 
-import cl.duoc.tacticaldev.data.model.LoginRequest
-import cl.duoc.tacticaldev.data.model.Rol
-import cl.duoc.tacticaldev.data.model.Usuario
-import cl.duoc.tacticaldev.data.model.UsuarioRequest
+import cl.duoc.tacticaldev.data.model.*
 import retrofit2.Response
 import retrofit2.http.*
 
-/** Endpoints de usuarios y login del backend en AWS (puerto 8080). */
+/** Endpoints del microservicio ms-usuarios en AWS (puerto 8081). */
 interface ApiUsuarios {
 
     @POST("api/auth/login")
@@ -15,6 +12,15 @@ interface ApiUsuarios {
 
     @POST("api/auth/registro")
     suspend fun registro(@Body req: UsuarioRequest): Usuario
+
+    @POST("api/auth/recuperar")
+    suspend fun recuperar(@Body req: RecuperarPasswordRequest): MensajeResponse
+
+    @PUT("api/usuarios/{id}/perfil")
+    suspend fun actualizarPerfil(@Path("id") id: Long, @Body req: PerfilRequest): Usuario
+
+    @PUT("api/usuarios/{id}/password")
+    suspend fun cambiarPassword(@Path("id") id: Long, @Body req: CambioPasswordRequest): Response<Unit>
 
     @GET("api/usuarios")
     suspend fun listar(@Query("rol") rol: Rol? = null): List<Usuario>

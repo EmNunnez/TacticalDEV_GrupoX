@@ -10,7 +10,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Pin
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cl.duoc.tacticaldev.data.model.*
 import cl.duoc.tacticaldev.ui.components.BarraVolver
+import cl.duoc.tacticaldev.ui.components.CampoValidado
 import cl.duoc.tacticaldev.ui.components.MensajesSnackbar
 import cl.duoc.tacticaldev.ui.components.Selector
 import cl.duoc.tacticaldev.ui.tacticalViewModel
@@ -75,12 +83,19 @@ private fun CampoTexto(
     oculto: Boolean = false,
     modifier: Modifier = Modifier.fillMaxWidth()
 ) {
-    OutlinedTextField(
-        value = valor, onValueChange = onCambio, label = { Text(etiqueta) },
-        isError = error != null, supportingText = error?.let { { Text(it) } }, singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = teclado),
-        visualTransformation = if (oculto) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
-        modifier = modifier
+    // Ícono según el campo + ícono de error / correcto (componente reutilizable CampoValidado)
+    val icono = when {
+        oculto -> Icons.Filled.Lock
+        teclado == KeyboardType.Email -> Icons.Filled.Email
+        teclado == KeyboardType.Phone -> Icons.Filled.Phone
+        teclado == KeyboardType.Number || teclado == KeyboardType.Decimal -> Icons.Filled.Pin
+        etiqueta.startsWith("Código") -> Icons.Filled.QrCode2
+        etiqueta.startsWith("Dirección") || etiqueta.startsWith("Comuna") -> Icons.Filled.Place
+        else -> Icons.Filled.Edit
+    }
+    CampoValidado(
+        etiqueta = etiqueta, valor = valor, onCambio = onCambio, error = error, icono = icono,
+        modifier = modifier, teclado = teclado, esPassword = oculto
     )
 }
 

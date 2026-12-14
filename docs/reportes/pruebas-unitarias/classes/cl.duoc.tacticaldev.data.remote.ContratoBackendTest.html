@@ -23,7 +23,7 @@
 <tr>
 <td>
 <div class="infoBox" id="tests">
-<div class="counter">8</div>
+<div class="counter">10</div>
 <p>tests</p>
 </div>
 </td>
@@ -41,7 +41,7 @@
 </td>
 <td>
 <div class="infoBox" id="duration">
-<div class="counter">1.927s</div>
+<div class="counter">1.693s</div>
 <p>duration</p>
 </div>
 </td>
@@ -79,42 +79,52 @@
 </thead>
 <tr>
 <td class="success">API externa Open-Meteo: parámetros y JSON</td>
-<td class="success">0.039s</td>
+<td class="success">0.010s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
-<td class="success">RetrofitInstance apunta al backend de la nube</td>
-<td class="success">0.002s</td>
+<td class="success">RetrofitInstance apunta a los dos microservicios de la nube</td>
+<td class="success">0.001s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">errores del backend llegan al usuario como mensaje legible</td>
-<td class="success">0.178s</td>
+<td class="success">0.117s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">ms operaciones: puntos de venta y equipos</td>
-<td class="success">0.170s</td>
+<td class="success">0.450s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">ms operaciones: solicitudes</td>
-<td class="success">0.109s</td>
+<td class="success">0.244s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">ms operaciones: visitas con foto + GPS y validación</td>
-<td class="success">0.086s</td>
+<td class="success">0.236s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">ms usuarios: login, registro y CRUD de usuarios</td>
-<td class="success">1.262s</td>
+<td class="success">0.500s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">recuperar contraseña, editar perfil y cambiar contraseña</td>
+<td class="success">0.111s</td>
 <td class="success">passed</td>
 </tr>
 <tr>
 <td class="success">repositorio + Retrofit real: el login guarda la sesión</td>
-<td class="success">0.081s</td>
+<td class="success">0.016s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">rol ADMINISTRADOR llega desde el backend</td>
+<td class="success">0.008s</td>
 <td class="success">passed</td>
 </tr>
 </table>
@@ -122,162 +132,182 @@
 <div id="tab1" class="tab">
 <h2>Standard error</h2>
 <span class="code">
-<pre>nov. 26, 2026 1:05:43 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; POST http://localhost:52586/api/auth/login (57-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52586/api/auth/login (218ms, 150-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; POST http://localhost:52586/api/auth/registro (99-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 201 OK http://localhost:52586/api/auth/registro (4ms, 117-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52586/api/usuarios?rol=OPERARIO
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52586/api/usuarios?rol=OPERARIO (3ms, 475-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52586/api/usuarios
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52586/api/usuarios (4ms, 2-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52586/api/usuarios/2
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52586/api/usuarios/2 (4ms, 150-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; POST http://localhost:52586/api/usuarios (141-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 201 OK http://localhost:52586/api/usuarios (5ms, 150-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; PUT http://localhost:52586/api/usuarios/2 (141-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52586/api/usuarios/2 (5ms, 150-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; DELETE http://localhost:52586/api/usuarios/2
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 204 OK http://localhost:52586/api/usuarios/2 (4ms, 0-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52588/api/puntos-venta
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52588/api/puntos-venta (7ms, 171-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52588/api/puntos-venta?clienteId=5
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52588/api/puntos-venta?clienteId=5 (4ms, 171-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; POST http://localhost:52588/api/puntos-venta (123-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 201 OK http://localhost:52588/api/puntos-venta (5ms, 169-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; PUT http://localhost:52588/api/puntos-venta/1 (123-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52588/api/puntos-venta/1 (3ms, 169-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; DELETE http://localhost:52588/api/puntos-venta/1
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 204 OK http://localhost:52588/api/puntos-venta/1 (3ms, 0-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52588/api/equipos
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52588/api/equipos (2ms, 330-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52588/api/equipos?enBodega=true
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52588/api/equipos?enBodega=true (3ms, 155-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52588/api/equipos?puntoVentaId=1
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52588/api/equipos?puntoVentaId=1 (3ms, 175-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52588/api/equipos/2/historial
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52588/api/equipos/2/historial (3ms, 667-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; POST http://localhost:52588/api/equipos (102-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 201 OK http://localhost:52588/api/equipos (7ms, 173-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; PUT http://localhost:52588/api/equipos/2 (102-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52588/api/equipos/2 (4ms, 173-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; DELETE http://localhost:52588/api/equipos/2
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 204 OK http://localhost:52588/api/equipos/2 (3ms, 0-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52590/api/solicitudes
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52590/api/solicitudes (5ms, 714-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52590/api/solicitudes?operarioId=2&amp;estado=ASIGNADA
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52590/api/solicitudes?operarioId=2&amp;estado=ASIGNADA (8ms, 714-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52590/api/solicitudes/1
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52590/api/solicitudes/1 (7ms, 712-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; POST http://localhost:52590/api/solicitudes (97-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 201 OK http://localhost:52590/api/solicitudes (3ms, 712-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; PUT http://localhost:52590/api/solicitudes/1 (38-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52590/api/solicitudes/1 (4ms, 712-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; PUT http://localhost:52590/api/solicitudes/1/asignar (16-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52590/api/solicitudes/1/asignar (4ms, 712-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; DELETE http://localhost:52590/api/solicitudes/1
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 204 OK http://localhost:52590/api/solicitudes/1 (4ms, 0-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52592/api/visitas
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52592/api/visitas (5ms, 667-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52592/api/visitas?operarioId=2
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52592/api/visitas?operarioId=2 (3ms, 667-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52592/api/visitas?estado=SOSPECHOSA
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52592/api/visitas?estado=SOSPECHOSA (4ms, 2-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52592/api/visitas/1
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52592/api/visitas/1 (4ms, 665-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; POST http://localhost:52592/api/visitas (297-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 201 OK http://localhost:52592/api/visitas (3ms, 665-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; PUT http://localhost:52592/api/visitas/1/validar (51-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52592/api/visitas/1/validar (4ms, 643-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52594/v1/forecast?latitude=-33.5&amp;longitude=-70.75&amp;current=temperature_2m%2Crelative_humidity_2m%2Cweather_code&amp;timezone=auto
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52594/v1/forecast?latitude=-33.5&amp;longitude=-70.75&amp;current=temperature_2m%2Crelative_humidity_2m%2Cweather_code&amp;timezone=auto (11ms, 155-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; POST http://localhost:52596/api/auth/registro (84-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 409 Client Error http://localhost:52596/api/auth/registro (7ms, 49-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; DELETE http://localhost:52596/api/puntos-venta/1
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 409 Client Error http://localhost:52596/api/puntos-venta/1 (5ms, 78-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52596/api/puntos-venta
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 500 Server Error http://localhost:52596/api/puntos-venta (4ms, 18-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; GET http://localhost:52598/api/solicitudes
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- HTTP FAILED: java.net.ConnectException: Failed to connect to localhost/[0:0:0:0:0:0:0:1]:52598
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: --&gt; POST http://localhost:52601/api/auth/login (57-byte body)
-nov. 26, 2026 1:05:44 A. M. okhttp3.internal.platform.Platform log
-INFORMACIÓN: &lt;-- 200 OK http://localhost:52601/api/auth/login (4ms, 150-byte body)
+<pre>Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; POST http://localhost:45377/api/auth/login (57-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:45377/api/auth/login (37ms, 150-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; POST http://localhost:45377/api/auth/registro (99-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 201 OK http://localhost:45377/api/auth/registro (0ms, 117-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:45377/api/usuarios?rol=OPERARIO
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:45377/api/usuarios?rol=OPERARIO (1ms, 475-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:45377/api/usuarios
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:45377/api/usuarios (0ms, 2-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:45377/api/usuarios/2
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:45377/api/usuarios/2 (0ms, 150-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; POST http://localhost:45377/api/usuarios (141-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 201 OK http://localhost:45377/api/usuarios (1ms, 150-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; PUT http://localhost:45377/api/usuarios/2 (141-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:45377/api/usuarios/2 (0ms, 150-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; DELETE http://localhost:45377/api/usuarios/2
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 204 OK http://localhost:45377/api/usuarios/2 (0ms, 0-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; POST http://localhost:39425/api/auth/recuperar (87-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:39425/api/auth/recuperar (1ms, 63-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; PUT http://localhost:39425/api/usuarios/2/perfil (54-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:39425/api/usuarios/2/perfil (0ms, 150-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; PUT http://localhost:39425/api/usuarios/2/password (42-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 204 OK http://localhost:39425/api/usuarios/2/password (0ms, 0-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; PUT http://localhost:39425/api/usuarios/2/password (41-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 400 Client Error http://localhost:39425/api/usuarios/2/password (0ms, 49-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; POST http://localhost:50737/api/auth/login (55-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:50737/api/auth/login (1ms, 154-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:35431/api/puntos-venta
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:35431/api/puntos-venta (1ms, 171-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:35431/api/puntos-venta?clienteId=5
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:35431/api/puntos-venta?clienteId=5 (0ms, 171-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; POST http://localhost:35431/api/puntos-venta (123-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 201 OK http://localhost:35431/api/puntos-venta (0ms, 169-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; PUT http://localhost:35431/api/puntos-venta/1 (123-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:35431/api/puntos-venta/1 (0ms, 169-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; DELETE http://localhost:35431/api/puntos-venta/1
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 204 OK http://localhost:35431/api/puntos-venta/1 (0ms, 0-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:35431/api/equipos
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:35431/api/equipos (0ms, 330-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:35431/api/equipos?enBodega=true
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:35431/api/equipos?enBodega=true (0ms, 155-byte body)
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:35431/api/equipos?puntoVentaId=1
+Dec 14, 2026 2:51:53 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:35431/api/equipos?puntoVentaId=1 (0ms, 175-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:35431/api/equipos/2/historial
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:35431/api/equipos/2/historial (0ms, 667-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; POST http://localhost:35431/api/equipos (102-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 201 OK http://localhost:35431/api/equipos (1ms, 173-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; PUT http://localhost:35431/api/equipos/2 (102-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:35431/api/equipos/2 (1ms, 173-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; DELETE http://localhost:35431/api/equipos/2
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 204 OK http://localhost:35431/api/equipos/2 (1ms, 0-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:46447/api/solicitudes
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:46447/api/solicitudes (2ms, 714-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:46447/api/solicitudes?operarioId=2&amp;estado=ASIGNADA
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:46447/api/solicitudes?operarioId=2&amp;estado=ASIGNADA (0ms, 714-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:46447/api/solicitudes/1
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:46447/api/solicitudes/1 (0ms, 712-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; POST http://localhost:46447/api/solicitudes (97-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 201 OK http://localhost:46447/api/solicitudes (0ms, 712-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; PUT http://localhost:46447/api/solicitudes/1 (38-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:46447/api/solicitudes/1 (1ms, 712-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; PUT http://localhost:46447/api/solicitudes/1/asignar (16-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:46447/api/solicitudes/1/asignar (1ms, 712-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; DELETE http://localhost:46447/api/solicitudes/1
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 204 OK http://localhost:46447/api/solicitudes/1 (0ms, 0-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:41075/api/visitas
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:41075/api/visitas (1ms, 667-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:41075/api/visitas?operarioId=2
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:41075/api/visitas?operarioId=2 (0ms, 667-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:41075/api/visitas?estado=SOSPECHOSA
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:41075/api/visitas?estado=SOSPECHOSA (1ms, 2-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:41075/api/visitas/1
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:41075/api/visitas/1 (0ms, 665-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; POST http://localhost:41075/api/visitas (297-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 201 OK http://localhost:41075/api/visitas (0ms, 665-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; PUT http://localhost:41075/api/visitas/1/validar (51-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:41075/api/visitas/1/validar (0ms, 643-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:44447/v1/forecast?latitude=-33.5&amp;longitude=-70.75&amp;current=temperature_2m%2Crelative_humidity_2m%2Cweather_code&amp;timezone=auto
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:44447/v1/forecast?latitude=-33.5&amp;longitude=-70.75&amp;current=temperature_2m%2Crelative_humidity_2m%2Cweather_code&amp;timezone=auto (1ms, 155-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; POST http://localhost:57515/api/auth/registro (84-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 409 Client Error http://localhost:57515/api/auth/registro (1ms, 49-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; DELETE http://localhost:57515/api/puntos-venta/1
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 409 Client Error http://localhost:57515/api/puntos-venta/1 (0ms, 78-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:57515/api/puntos-venta
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 500 Server Error http://localhost:57515/api/puntos-venta (0ms, 18-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; GET http://localhost:48905/api/solicitudes
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- HTTP FAILED: java.net.ConnectException: Failed to connect to localhost/127.0.0.1:48905
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: --&gt; POST http://localhost:56291/api/auth/login (57-byte body)
+Dec 14, 2026 2:51:54 AM okhttp3.internal.platform.Platform log
+INFO: &lt;-- 200 OK http://localhost:56291/api/auth/login (1ms, 150-byte body)
 </pre>
 </span>
 </div>
@@ -289,7 +319,7 @@ INFORMACIÓN: &lt;-- 200 OK http://localhost:52601/api/auth/login (4ms, 150-byte
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="http://www.gradle.org">Gradle 8.11.1</a> at 26-11-2026 01:05:55</p>
+<a href="http://www.gradle.org">Gradle 8.11.1</a> at Dec 14, 2026, 2:51:56 AM</p>
 </div>
 </div>
 </body>

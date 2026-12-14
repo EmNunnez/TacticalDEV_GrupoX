@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DataLoader.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-operaciones</a> &gt; <a href="index.source.html" class="el_package">cl.duoc.tacticaldev.config</a> &gt; <span class="el_source">DataLoader.java</span></div><h1>DataLoader.java</h1><pre class="source lang-java linenums">package cl.duoc.tacticaldev.config;
+
+import cl.duoc.tacticaldev.model.*;
+import cl.duoc.tacticaldev.repository.EquipoRepository;
+import cl.duoc.tacticaldev.repository.PuntoVentaRepository;
+import cl.duoc.tacticaldev.repository.SolicitudRepository;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
+import cl.duoc.tacticaldev.client.UsuarioClient;
+import cl.duoc.tacticaldev.client.UsuarioDto;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+/**
+ * Datos FICTICIOS de ms-operaciones (puntos, equipos y solicitudes). Los clientes se piden a ms-usuarios.
+ * Datos FICTICIOS de demostración (el caso prohíbe datos reales).
+ * Se insertan solo si la base está vacía.
+ *
+ * Punto 1: coordenadas aproximadas de la sede Duoc UC Plaza Oeste (defensa con celular físico).
+ * Punto 3: ubicación por defecto del emulador de Android (Googleplex), para que la
+ *          verificación GPS funcione en el emulador sin configurar nada.
+ */
+@Component
+@Order(1)
+public class DataLoader implements CommandLineRunner {
+
+<span class="nc" id="L30">    private static final Logger log = LoggerFactory.getLogger(DataLoader.class);</span>
+    private final UsuarioClient usuarios;
+    private final PuntoVentaRepository puntoRepo;
+    private final EquipoRepository equipoRepo;
+    private final SolicitudRepository solicitudRepo;
+
+    public DataLoader(UsuarioClient usuarios, PuntoVentaRepository puntoRepo, EquipoRepository equipoRepo,
+<span class="nc" id="L37">                      SolicitudRepository solicitudRepo) {</span>
+<span class="nc" id="L38">        this.usuarios = usuarios;</span>
+<span class="nc" id="L39">        this.puntoRepo = puntoRepo;</span>
+<span class="nc" id="L40">        this.equipoRepo = equipoRepo;</span>
+<span class="nc" id="L41">        this.solicitudRepo = solicitudRepo;</span>
+<span class="nc" id="L42">    }</span>
+
+    @Override
+    public void run(String... args) {
+<span class="nc bnc" id="L46" title="All 2 branches missed.">        if (puntoRepo.count() &gt; 0) return;</span>
+        List&lt;UsuarioDto&gt; clientes;
+        try {
+<span class="nc" id="L49">            clientes = usuarios.listar(&quot;CLIENTE&quot;);</span>
+<span class="nc" id="L50">        } catch (Exception e) {</span>
+<span class="nc" id="L51">            log.warn(&quot;ms-usuarios no responde; no se cargan datos de ejemplo: {}&quot;, e.getMessage());</span>
+<span class="nc" id="L52">            return;</span>
+<span class="nc" id="L53">        }</span>
+<span class="nc" id="L54">        UsuarioDto donPepe = cliente(clientes, &quot;cliente@minimarket.cl&quot;);</span>
+<span class="nc" id="L55">        UsuarioDto laEsquina = cliente(clientes, &quot;cliente2@minimarket.cl&quot;);</span>
+<span class="nc bnc" id="L56" title="All 4 branches missed.">        if (donPepe == null || laEsquina == null) {</span>
+<span class="nc" id="L57">            log.warn(&quot;Faltan los clientes de ejemplo en ms-usuarios; no se cargan datos de ejemplo&quot;);</span>
+<span class="nc" id="L58">            return;</span>
+        }
+
+        // ---------- Puntos de venta ----------
+<span class="nc" id="L62">        PuntoVenta p1 = punto(&quot;Minimarket Don Pepe - Sede&quot;, &quot;Av. Ficticia 1501&quot;, &quot;Cerrillos&quot;, -33.5167, -70.7160, 400, donPepe.id());</span>
+<span class="nc" id="L63">        PuntoVenta p2 = punto(&quot;Minimarket Don Pepe - Villa&quot;, &quot;Pasaje Inventado 742&quot;, &quot;Maipú&quot;, -33.5110, -70.7580, 100, donPepe.id());</span>
+<span class="nc" id="L64">        PuntoVenta p3 = punto(&quot;Almacén La Esquina (Emulador)&quot;, &quot;Calle Demo 1600&quot;, &quot;Mountain View&quot;, 37.4220, -122.0841, 300, laEsquina.id());</span>
+
+        // ---------- Equipos ----------
+<span class="nc" id="L67">        equipo(&quot;VF-0001&quot;, TipoEquipo.VITRINA_FREEZER, &quot;FrioMax&quot;, &quot;VF-300&quot;, EstadoEquipo.OPERATIVO, p1);</span>
+<span class="nc" id="L68">        Equipo e2 = equipo(&quot;CN-0002&quot;, TipoEquipo.CONSERVADORA, &quot;PolarCool&quot;, &quot;CN-120&quot;, EstadoEquipo.CON_FALLA, p1);</span>
+<span class="nc" id="L69">        equipo(&quot;VF-0003&quot;, TipoEquipo.VITRINA_FREEZER, &quot;FrioMax&quot;, &quot;VF-450&quot;, EstadoEquipo.OPERATIVO, p2);</span>
+<span class="nc" id="L70">        equipo(&quot;VF-0004&quot;, TipoEquipo.VITRINA_FREEZER, &quot;FrioMax&quot;, &quot;VF-300&quot;, EstadoEquipo.OPERATIVO, null); // bodega</span>
+<span class="nc" id="L71">        equipo(&quot;CN-0005&quot;, TipoEquipo.CONSERVADORA, &quot;PolarCool&quot;, &quot;CN-200&quot;, EstadoEquipo.OPERATIVO, null);   // bodega</span>
+<span class="nc" id="L72">        Equipo e6 = equipo(&quot;VF-0006&quot;, TipoEquipo.VITRINA_FREEZER, &quot;IceLine&quot;, &quot;IL-500&quot;, EstadoEquipo.OPERATIVO, p3);</span>
+
+        // ---------- Solicitudes de ejemplo ----------
+<span class="nc" id="L75">        solicitud(TipoSolicitud.REPARACION, &quot;La conservadora no enfría y hace un ruido fuerte al encender&quot;, donPepe, p1, e2);</span>
+<span class="nc" id="L76">        solicitud(TipoSolicitud.REVISION, &quot;Revisión periódica programada de la vitrina&quot;, laEsquina, p3, e6);</span>
+<span class="nc" id="L77">    }</span>
+
+    private static UsuarioDto cliente(List&lt;UsuarioDto&gt; clientes, String email) {
+<span class="nc" id="L80">        return clientes.stream().filter(c -&gt; email.equalsIgnoreCase(c.email())).findFirst().orElse(null);</span>
+    }
+
+    private PuntoVenta punto(String nombre, String dir, String comuna, double lat, double lon, int radio, Long clienteId) {
+<span class="nc" id="L84">        PuntoVenta p = new PuntoVenta();</span>
+<span class="nc" id="L85">        p.setNombre(nombre);</span>
+<span class="nc" id="L86">        p.setDireccion(dir);</span>
+<span class="nc" id="L87">        p.setComuna(comuna);</span>
+<span class="nc" id="L88">        p.setLatitud(lat);</span>
+<span class="nc" id="L89">        p.setLongitud(lon);</span>
+<span class="nc" id="L90">        p.setRadioMetros(radio);</span>
+<span class="nc" id="L91">        p.setClienteId(clienteId);</span>
+<span class="nc" id="L92">        return puntoRepo.save(p);</span>
+    }
+
+    private Equipo equipo(String codigo, TipoEquipo tipo, String marca, String modelo, EstadoEquipo estado, PuntoVenta pv) {
+<span class="nc" id="L96">        Equipo e = new Equipo();</span>
+<span class="nc" id="L97">        e.setCodigo(codigo);</span>
+<span class="nc" id="L98">        e.setTipo(tipo);</span>
+<span class="nc" id="L99">        e.setMarca(marca);</span>
+<span class="nc" id="L100">        e.setModelo(modelo);</span>
+<span class="nc" id="L101">        e.setEstado(estado);</span>
+<span class="nc" id="L102">        e.setPuntoVenta(pv);</span>
+<span class="nc" id="L103">        return equipoRepo.save(e);</span>
+    }
+
+    private void solicitud(TipoSolicitud tipo, String descripcion, UsuarioDto cliente, PuntoVenta pv, Equipo equipo) {
+<span class="nc" id="L107">        Solicitud s = new Solicitud();</span>
+<span class="nc" id="L108">        s.setTipo(tipo);</span>
+<span class="nc" id="L109">        s.setDescripcion(descripcion);</span>
+<span class="nc" id="L110">        s.setClienteId(cliente.id());</span>
+<span class="nc" id="L111">        s.setClienteNombre(cliente.nombre());</span>
+<span class="nc" id="L112">        s.setPuntoVenta(pv);</span>
+<span class="nc" id="L113">        s.setEquipo(equipo);</span>
+<span class="nc" id="L114">        solicitudRepo.save(s);</span>
+<span class="nc" id="L115">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

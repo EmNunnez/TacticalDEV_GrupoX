@@ -19,7 +19,8 @@ class ModelosTest : StringSpec({
             PuntoVenta::class, PuntoVentaRequest::class, Equipo::class, EquipoRequest::class,
             Solicitud::class, SolicitudRequest::class, SolicitudUpdateRequest::class, AsignarRequest::class,
             Visita::class, VisitaRequest::class, ValidarRequest::class,
-            ClimaResponse::class, ClimaActual::class, Clima::class
+            ClimaResponse::class, ClimaActual::class, Clima::class,
+            RecuperarPasswordRequest::class, PerfilRequest::class, CambioPasswordRequest::class, MensajeResponse::class
         ).forEach(ContratoModelos::verificarDataClass)
     }
 
@@ -37,7 +38,8 @@ class ModelosTest : StringSpec({
             ClienteUiState::class, NuevaSolicitudErrores::class, NuevaSolicitudUiState::class,
             OperarioUiState::class, CapturaEvidencia::class, VisitaUiState::class,
             SupervisorUiState::class, DetalleVisitaUiState::class, HistorialUiState::class,
-            PuntoForm::class, EquipoForm::class, UsuarioForm::class, GestionUiState::class
+            PuntoForm::class, EquipoForm::class, UsuarioForm::class, GestionUiState::class,
+            RecuperarErrores::class, RecuperarUiState::class, PerfilErrores::class, PerfilUiState::class
         ).forEach(ContratoModelos::verificarDataClass)
         ContratoModelos.verificarObjeto(EstadoSesion.Cargando)
         ContratoModelos.verificarObjeto(EstadoSesion.SinSesion)
@@ -46,7 +48,8 @@ class ModelosTest : StringSpec({
     "enums con sus etiquetas para la interfaz" {
         listOf(
             Rol::class, TipoOperario::class, TipoEquipo::class, EstadoEquipo::class,
-            TipoSolicitud::class, EstadoSolicitud::class, EstadoValidacion::class
+            TipoSolicitud::class, EstadoSolicitud::class, EstadoValidacion::class,
+            cl.duoc.tacticaldev.domain.Permiso::class
         ).forEach(ContratoModelos::verificarEnum)
         Rol.CLIENTE.etiqueta shouldBe "Cliente"
         EstadoSolicitud.COMPLETADA.etiqueta shouldBe "Por validar"
@@ -55,6 +58,6 @@ class ModelosTest : StringSpec({
 
     "rutas de navegación (data object)" {
         Rutas::class.sealedSubclasses.forEach { ContratoModelos.verificarObjeto(it.objectInstance!!) }
-        Rutas::class.sealedSubclasses.size shouldBe 13
+        Rutas::class.sealedSubclasses.size shouldBe 16
     }
 })

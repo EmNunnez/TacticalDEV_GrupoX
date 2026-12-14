@@ -7,7 +7,7 @@ import cl.duoc.tacticaldev.data.model.ValidarRequest
 import cl.duoc.tacticaldev.data.model.Visita
 import cl.duoc.tacticaldev.data.model.VisitaRequest
 import cl.duoc.tacticaldev.data.remote.ApiOperaciones
-import cl.duoc.tacticaldev.util.SinConexionException
+import cl.duoc.tacticaldev.util.AppException
 import cl.duoc.tacticaldev.util.safeCall
 import kotlinx.coroutines.flow.Flow
 
@@ -45,7 +45,8 @@ class VisitaRepository(
                 Result.success(ResultadoRegistro.Enviada(visita))
             },
             onFailure = { error ->
-                if (error is SinConexionException) {
+                // Polimorfismo: no importa el tipo concreto, solo si el error es reintentable
+                if ((error as? AppException)?.reintentable == true) {
                     Result.success(ResultadoRegistro.GuardadaSinConexion)
                 } else {
                     // El servidor la rechazó por una regla de negocio: reintentar no la arregla
@@ -68,7 +69,7 @@ class VisitaRepository(
                     enviadas++
                 }
                 .onFailure { e ->
-                    if (e is SinConexionException) {
+                    if ((e as? AppException)?.reintentable == true) {
                         pendientes++
                     } else {
                         dao.eliminar(p.idLocal)

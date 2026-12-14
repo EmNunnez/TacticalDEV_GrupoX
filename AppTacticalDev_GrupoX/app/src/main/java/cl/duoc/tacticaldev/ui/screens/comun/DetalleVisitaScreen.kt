@@ -90,14 +90,13 @@ fun DetalleVisitaScreen(visitaId: Long, puedeValidar: Boolean, onTerminado: () -
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         HorizontalDivider()
                         Text("Validación del supervisor", style = MaterialTheme.typography.titleSmall)
-                        OutlinedTextField(
-                            value = s.comentario,
-                            onValueChange = vm::onComentario,
-                            label = { Text("Comentario") },
-                            isError = s.comentarioError != null,
-                            supportingText = s.comentarioError?.let { { Text(it) } },
-                            minLines = 2,
-                            modifier = Modifier.fillMaxWidth()
+                        CampoValidado(
+                            etiqueta = "Comentario",
+                            valor = s.comentario,
+                            onCambio = vm::onComentario,
+                            error = s.comentarioError,
+                            icono = Icons.Filled.Comment,
+                            lineas = 2
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(onClick = { vm.validar(false) }, enabled = !s.procesando, modifier = Modifier.weight(1f)) {

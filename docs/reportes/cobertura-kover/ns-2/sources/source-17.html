@@ -5,7 +5,7 @@
 <html id="htmlId">
 <head>
   <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
-  <title>app Coverage Report > UsuarioRequest</title>
+  <title>app Coverage Report > TipoEquipo</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -22,7 +22,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     <a href="../index.html">cl.duoc.tacticaldev.data.model</a>
 </div>
 
-<h1>Coverage Summary for Class: UsuarioRequest (cl.duoc.tacticaldev.data.model)</h1>
+<h1>Coverage Summary for Class: TipoEquipo (cl.duoc.tacticaldev.data.model)</h1>
 
 <table class="coverageStats">
 <tr>
@@ -49,7 +49,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 </th>
 </tr>
 <tr>
-  <td class="name">UsuarioRequest</td>
+  <td class="name">TipoEquipo</td>
 <td class="coverageStat">
   <span class="percent">
     100%
@@ -63,7 +63,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     100%
   </span>
   <span class="absValue">
-    (1/1)
+    (2/2)
   </span>
 </td>
     <td class="coverageStat"/>
@@ -72,7 +72,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     100%
   </span>
   <span class="absValue">
-    (7/7)
+    (3/3)
   </span>
 </td>
 <td class="coverageStat">
@@ -80,7 +80,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
     100%
   </span>
   <span class="absValue">
-    (38/38)
+    (29/29)
   </span>
 </td>
 </tr>
@@ -94,39 +94,53 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 <pre>
 <code class="sourceCode" id="sourceCode">&nbsp;package cl.duoc.tacticaldev.data.model
 &nbsp;
-&nbsp;data class Usuario(
-&nbsp;    val id: Long,
-&nbsp;    val nombre: String,
-&nbsp;    val email: String,
-&nbsp;    val telefono: String?,
-&nbsp;    val rol: Rol,
-&nbsp;    val tipoOperario: TipoOperario?,
-&nbsp;    val activo: Boolean
-&nbsp;)
+&nbsp;/** Los nombres deben coincidir con los enums de los microservicios (Gson los mapea por nombre). */
 &nbsp;
-&nbsp;data class LoginRequest(val email: String, val password: String)
+&nbsp;enum class Rol(val etiqueta: String) {
+&nbsp;    CLIENTE(&quot;Cliente&quot;),
+&nbsp;    OPERARIO(&quot;Operario de terreno&quot;),
+&nbsp;    SUPERVISOR(&quot;Supervisor&quot;),
+&nbsp;    ADMINISTRADOR(&quot;Administrador&quot;)
+&nbsp;}
 &nbsp;
-&nbsp;data class UsuarioRequest(
-<b class="fc">&nbsp;    val nombre: String,</b>
-<b class="fc">&nbsp;    val email: String,</b>
-<b class="fc">&nbsp;    val password: String?,</b>
-<b class="fc">&nbsp;    val telefono: String?,</b>
-<b class="fc">&nbsp;    val rol: Rol,</b>
-<b class="fc">&nbsp;    val tipoOperario: TipoOperario?,</b>
-<b class="fc">&nbsp;    val activo: Boolean? = true</b>
-&nbsp;)
+&nbsp;enum class TipoOperario(val etiqueta: String) {
+&nbsp;    TECNICO(&quot;Técnico&quot;),
+&nbsp;    VENDEDOR(&quot;Vendedor&quot;),
+&nbsp;    TRANSPORTISTA(&quot;Transportista&quot;)
+&nbsp;}
 &nbsp;
-&nbsp;/** Lo que se guarda en DataStore al iniciar sesión. */
-&nbsp;data class Sesion(
-&nbsp;    val id: Long,
-&nbsp;    val nombre: String,
-&nbsp;    val email: String,
-&nbsp;    val rol: Rol,
-&nbsp;    val tipoOperario: TipoOperario?
-&nbsp;)
+<b class="fc">&nbsp;enum class TipoEquipo(val etiqueta: String) {</b>
+<b class="fc">&nbsp;    VITRINA_FREEZER(&quot;Vitrina freezer&quot;),</b>
+<b class="fc">&nbsp;    CONSERVADORA(&quot;Conservadora&quot;)</b>
+&nbsp;}
 &nbsp;
-&nbsp;/** Formato de error que devuelven los microservicios: {&quot;mensaje&quot;: &quot;...&quot;} */
-&nbsp;data class ErrorResponse(val mensaje: String?)
+&nbsp;enum class EstadoEquipo(val etiqueta: String) {
+&nbsp;    OPERATIVO(&quot;Operativo&quot;),
+&nbsp;    CON_FALLA(&quot;Con falla&quot;),
+&nbsp;    EN_REPARACION(&quot;En reparación&quot;),
+&nbsp;    RETIRADO(&quot;Retirado&quot;)
+&nbsp;}
+&nbsp;
+&nbsp;enum class TipoSolicitud(val etiqueta: String) {
+&nbsp;    EQUIPO_NUEVO(&quot;Equipo nuevo&quot;),
+&nbsp;    REPARACION(&quot;Reparación&quot;),
+&nbsp;    RETIRO(&quot;Retiro de equipo&quot;),
+&nbsp;    REVISION(&quot;Revisión periódica&quot;)
+&nbsp;}
+&nbsp;
+&nbsp;enum class EstadoSolicitud(val etiqueta: String) {
+&nbsp;    PENDIENTE(&quot;Pendiente&quot;),
+&nbsp;    ASIGNADA(&quot;Asignada&quot;),
+&nbsp;    COMPLETADA(&quot;Por validar&quot;),
+&nbsp;    VALIDADA(&quot;Cerrada&quot;)
+&nbsp;}
+&nbsp;
+&nbsp;enum class EstadoValidacion(val etiqueta: String) {
+&nbsp;    PENDIENTE(&quot;Por validar&quot;),
+&nbsp;    SOSPECHOSA(&quot;Sospechosa&quot;),
+&nbsp;    VALIDADA(&quot;Validada&quot;),
+&nbsp;    RECHAZADA(&quot;Rechazada&quot;)
+&nbsp;}
 </code>
 </pre>
 </div>
@@ -150,7 +164,7 @@ Current scope: app<span class="separator">|</span>    <a href="../../index.html"
 
 <div class="footer">
     
-    <div style="float:right;">generated on 2026-11-26 01:06</div>
+    <div style="float:right;">generated on 2026-12-14 02:51</div>
 </div>
 </body>
 </html>

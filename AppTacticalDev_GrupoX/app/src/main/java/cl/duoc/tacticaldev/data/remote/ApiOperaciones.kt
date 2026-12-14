@@ -4,7 +4,7 @@ import cl.duoc.tacticaldev.data.model.*
 import retrofit2.Response
 import retrofit2.http.*
 
-/** Endpoints de puntos de venta, equipos, solicitudes y visitas del backend en AWS (puerto 8080). */
+/** Endpoints de puntos de venta, equipos, solicitudes y visitas del microservicio ms-operaciones en AWS (puerto 8080). */
 interface ApiOperaciones {
 
     // ---------- Puntos de venta ----------

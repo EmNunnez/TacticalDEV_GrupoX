@@ -23,7 +23,7 @@ import okhttp3.mockwebserver.RecordedRequest
 import java.util.concurrent.TimeUnit
 
 /**
- * Pruebas de CONTRATO con el backend Spring Boot desplegado en AWS (EC2, puerto 8080).
+ * Pruebas de CONTRATO con los microservicios Spring Boot desplegados en AWS (EC2: ms-usuarios 8081, ms-operaciones 8080).
  *
  * Un servidor HTTP falso (MockWebServer) responde con el mismo JSON que devuelve el backend real
  * y se usa el Retrofit + Gson REAL de la app. Así se comprueba, sin depender de internet, que:
@@ -76,6 +76,40 @@ class ContratoBackendTest : StringSpec({
             s.sinCuerpo()
             api.eliminar(2).isSuccessful shouldBe true
             s.esperar("DELETE", "/api/usuarios/2")
+        }
+    }
+
+    "recuperar contraseña, editar perfil y cambiar contraseña" {
+        conServidor { s ->
+            val api = crear<ApiUsuarios>(s)
+
+            s.json("""{"mensaje":"Contraseña actualizada. Ya puede iniciar sesión"}""")
+            api.recuperar(RecuperarPasswordRequest("cliente@minimarket.cl", "+56900000000", "Nueva1234")).mensaje shouldBe
+                    "Contraseña actualizada. Ya puede iniciar sesión"
+            s.esperar("POST", "/api/auth/recuperar").body.readUtf8() shouldBe
+                    """{"email":"cliente@minimarket.cl","telefono":"+56900000000","nuevaPassword":"Nueva1234"}"""
+
+            s.json(USUARIO)
+            api.actualizarPerfil(2, PerfilRequest("Tomás Técnico", "+56900000000")).nombre shouldBe "Tomás Técnico"
+            s.esperar("PUT", "/api/usuarios/2/perfil").body.readUtf8() shouldBe
+                    """{"nombre":"Tomás Técnico","telefono":"+56900000000"}"""
+
+            s.sinCuerpo()
+            api.cambiarPassword(2, CambioPasswordRequest("Opera1234", "Nueva1234")).isSuccessful shouldBe true
+            s.esperar("PUT", "/api/usuarios/2/password").body.readUtf8() shouldBe
+                    """{"actual":"Opera1234","nueva":"Nueva1234"}"""
+
+            s.json("""{"mensaje":"La contraseña actual es incorrecta"}""", 400)
+            safeCallSinCuerpo { api.cambiarPassword(2, CambioPasswordRequest("Mala1234", "Nueva1234")) }
+                .exceptionOrNull()?.message shouldBe "La contraseña actual es incorrecta"
+        }
+    }
+
+    "rol ADMINISTRADOR llega desde el backend" {
+        conServidor { s ->
+            s.json("""{"id":7,"nombre":"Andrea Administradora","email":"admin@tacticaldev.cl","telefono":"+56900000000","rol":"ADMINISTRADOR","tipoOperario":null,"activo":true}""")
+            crear<ApiUsuarios>(s).login(LoginRequest("admin@tacticaldev.cl", "Admin1234")).rol shouldBe Rol.ADMINISTRADOR
+            s.esperar("POST", "/api/auth/login")
         }
     }
 
@@ -279,9 +313,10 @@ class ContratoBackendTest : StringSpec({
         }
     }
 
-    "RetrofitInstance apunta al backend de la nube" {
-        // Un solo backend (EC2) atiende usuarios y operaciones
-        BuildConfig.API_USUARIOS_URL shouldBe BuildConfig.API_OPERACIONES_URL
+    "RetrofitInstance apunta a los dos microservicios de la nube" {
+        // ms-usuarios (8081) y ms-operaciones (8080) corren en la misma EC2
+        BuildConfig.API_USUARIOS_URL shouldContain ":8081/"
+        BuildConfig.API_OPERACIONES_URL shouldContain ":8080/"
         BuildConfig.API_USUARIOS_URL shouldContain "http://"
         BuildConfig.API_USUARIOS_URL.endsWith("/") shouldBe true
         BuildConfig.API_CLIMA_URL shouldBe "https://api.open-meteo.com/"

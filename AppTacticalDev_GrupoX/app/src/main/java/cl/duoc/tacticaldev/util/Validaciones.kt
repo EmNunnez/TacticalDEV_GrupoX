@@ -44,6 +44,10 @@ object Validaciones {
     fun telefono(valor: String): String? =
         if (valor.isBlank() || REGEX_TELEFONO.matches(valor.trim())) null else "Teléfono inválido (8 a 12 dígitos)"
 
+    /** Obligatorio cuando se usa para recuperar la contraseña (registro y perfil). */
+    fun telefonoObligatorio(valor: String): String? =
+        if (valor.isBlank()) "El teléfono es obligatorio" else telefono(valor)
+
     fun obligatorio(valor: String, campo: String): String? =
         if (valor.isBlank()) "$campo es obligatorio" else null
 

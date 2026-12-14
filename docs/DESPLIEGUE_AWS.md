@@ -1,6 +1,6 @@
 # Despliegue del backend en AWS (EC2)
 
-Así quedó instalado el backend `tacticaldev-backend` en la nube.
+Así quedó instalado el backend en la nube. Las secciones 1 a 7 describen la instalación original (un solo servicio, `tacticaldev-backend`). **La versión actual, con dos microservicios, está en la sección 8.**
 
 | Elemento | Valor |
 |---|---|
@@ -9,8 +9,8 @@ Así quedó instalado el backend `tacticaldev-backend` en la nube.
 | IP pública fija (Elastic IP) | **52.71.145.213** |
 | Java | Amazon Corretto 17 |
 | Base de datos | MariaDB 10.5 (compatible con MySQL), en la misma instancia |
-| Puerto del backend | 8080 |
-| Arranque automático | Servicio `systemd` llamado `tacticaldev` |
+| Puertos | 8081 (ms-usuarios) y 8080 (ms-operaciones) |
+| Arranque automático | Servicios `systemd` `ms-usuarios` y `ms-operaciones` (antes `tacticaldev`) |
 
 ## 1. Instalar Java 17 y MariaDB
 ```bash
@@ -84,3 +84,39 @@ Se instaló el comando `bd` en `/usr/local/bin/bd`:
 ## 7. Entrar a la instancia desde cualquier PC
 Consola de AWS → **EC2 → Instancias** → selecciona la instancia → **Conectar** → **EC2 Instance Connect** → **Conectar**.
 No necesita la llave `.pem`.
+
+## 8. Versión EFT: dos microservicios
+Desde el EFT el backend se separó en **dos microservicios** que corren en la misma EC2 y usan la misma MariaDB. Cada uno es dueño de sus propias tablas:
+
+| Microservicio | Puerto | Tablas | Servicio systemd |
+|---|---|---|---|
+| `ms-usuarios` | **8081** | `usuarios` | `ms-usuarios` |
+| `ms-operaciones` | **8080** | `puntos_venta`, `equipos`, `solicitudes`, `visitas` | `ms-operaciones` |
+
+`ms-operaciones` no lee la tabla `usuarios`. Cuando necesita los datos de un usuario (por ejemplo, para asignar una solicitud a un operario), se los pide a `ms-usuarios` por REST (`GET http://localhost:8081/api/usuarios/{id}`, clase `UsuarioClient`).
+
+### Pasos para actualizar
+1. **Security Group:** agrega una regla de entrada **TCP 8081** desde `0.0.0.0/0` (igual que la del 8080).
+2. En el PC, con Java 17, compila los dos:
+   ```bash
+   cd ms-usuarios && mvn clean package && cd ..
+   cd ms-operaciones && mvn clean package && cd ..
+   ```
+3. Copia los dos .jar y el script a la EC2:
+   ```bash
+   scp -i <llave>.pem ms-usuarios/target/ms-usuarios.jar ms-operaciones/target/ms-operaciones.jar docs/desplegar_microservicios.sh ec2-user@52.71.145.213:~
+   ```
+4. En la EC2:
+   ```bash
+   bash desplegar_microservicios.sh
+   ```
+   El script crea los servicios `ms-usuarios` y `ms-operaciones`, reutiliza la clave de la base del servicio antiguo y apaga el servicio `tacticaldev`.
+
+Al arrancar, `ms-usuarios` cambia la columna `usuarios.rol` de ENUM a `VARCHAR(20)` para aceptar el rol `ADMINISTRADOR`, y crea la cuenta `admin@tacticaldev.cl / Admin1234` si no existe. Los datos que ya estaban no se pierden.
+
+### Ver estado y logs
+```bash
+sudo systemctl status ms-usuarios ms-operaciones
+sudo journalctl -u ms-usuarios -f
+sudo journalctl -u ms-operaciones -f
+```

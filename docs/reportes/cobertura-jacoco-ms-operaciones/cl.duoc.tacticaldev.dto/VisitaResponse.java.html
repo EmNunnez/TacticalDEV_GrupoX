@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VisitaResponse.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-operaciones</a> &gt; <a href="index.source.html" class="el_package">cl.duoc.tacticaldev.dto</a> &gt; <span class="el_source">VisitaResponse.java</span></div><h1>VisitaResponse.java</h1><pre class="source lang-java linenums">package cl.duoc.tacticaldev.dto;
+
+import cl.duoc.tacticaldev.model.*;
+
+import java.time.LocalDateTime;
+
+<span class="fc" id="L7">public record VisitaResponse(</span>
+        Long id, String idLocal, Long solicitudId, TipoSolicitud tipoSolicitud,
+        String puntoVentaNombre, String equipoCodigo,
+        Long operarioId, String operarioNombre,
+        EstadoEquipo estadoEquipo, String observaciones, String fotoBase64,
+        Double latitud, Double longitud, Double precisionMetros, boolean ubicacionSimulada,
+        LocalDateTime fechaCaptura, LocalDateTime fechaRegistro,
+        Double distanciaMetros, boolean ubicacionVerificada, String motivoVerificacion,
+        Double temperaturaAmbiente,
+        EstadoValidacion estadoValidacion, String comentarioSupervisor, LocalDateTime fechaValidacion
+) {
+    public static VisitaResponse from(Visita v, boolean conFoto) {
+<span class="fc" id="L19">        Solicitud s = v.getSolicitud();</span>
+<span class="fc" id="L20">        return new VisitaResponse(v.getId(), v.getIdLocal(), s.getId(), s.getTipo(),</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">                s.getPuntoVenta().getNombre(), s.getEquipo() == null ? null : s.getEquipo().getCodigo(),</span>
+<span class="fc" id="L22">                v.getOperarioId(), v.getOperarioNombre(),</span>
+<span class="fc bfc" id="L23" title="All 2 branches covered.">                v.getEstadoEquipo(), v.getObservaciones(), conFoto ? v.getFotoBase64() : null,</span>
+<span class="fc" id="L24">                v.getLatitud(), v.getLongitud(), v.getPrecisionMetros(), v.isUbicacionSimulada(),</span>
+<span class="fc" id="L25">                v.getFechaCaptura(), v.getFechaRegistro(),</span>
+<span class="fc" id="L26">                v.getDistanciaMetros(), v.isUbicacionVerificada(), v.getMotivoVerificacion(),</span>
+<span class="fc" id="L27">                v.getTemperaturaAmbiente(),</span>
+<span class="fc" id="L28">                v.getEstadoValidacion(), v.getComentarioSupervisor(), v.getFechaValidacion());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VisitaService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ms-operaciones</a> &gt; <a href="index.source.html" class="el_package">cl.duoc.tacticaldev.service</a> &gt; <span class="el_source">VisitaService.java</span></div><h1>VisitaService.java</h1><pre class="source lang-java linenums">package cl.duoc.tacticaldev.service;
+
+import cl.duoc.tacticaldev.dto.ValidarRequest;
+import cl.duoc.tacticaldev.dto.VisitaRequest;
+import cl.duoc.tacticaldev.dto.VisitaResponse;
+import cl.duoc.tacticaldev.exception.ApiException;
+import cl.duoc.tacticaldev.model.*;
+import cl.duoc.tacticaldev.repository.VisitaRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class VisitaService {
+
+    private final VisitaRepository repo;
+    private final SolicitudService solicitudService;
+    private final EquipoService equipoService;
+    private final VerificacionService verificacion;
+
+    public VisitaService(VisitaRepository repo, SolicitudService solicitudService,
+<span class="fc" id="L26">                         EquipoService equipoService, VerificacionService verificacion) {</span>
+<span class="fc" id="L27">        this.repo = repo;</span>
+<span class="fc" id="L28">        this.solicitudService = solicitudService;</span>
+<span class="fc" id="L29">        this.equipoService = equipoService;</span>
+<span class="fc" id="L30">        this.verificacion = verificacion;</span>
+<span class="fc" id="L31">    }</span>
+
+    public List&lt;VisitaResponse&gt; listar(Long operarioId, Long solicitudId, EstadoValidacion estado) {
+        List&lt;Visita&gt; lista;
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (operarioId != null) lista = repo.findByOperarioIdOrderByFechaRegistroDesc(operarioId);</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        else if (solicitudId != null) lista = repo.findBySolicitudIdOrderByFechaRegistroDesc(solicitudId);</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        else if (estado != null) lista = repo.findByEstadoValidacionOrderByFechaRegistroDesc(estado);</span>
+<span class="fc" id="L38">        else lista = repo.findAllByOrderByFechaRegistroDesc();</span>
+<span class="fc" id="L39">        return lista.stream().map(v -&gt; VisitaResponse.from(v, false)).toList();</span>
+    }
+
+    public VisitaResponse obtener(Long id) {
+<span class="fc" id="L43">        return VisitaResponse.from(buscar(id), true);</span>
+    }
+
+    /**
+     * Registra la entrega/visita. El servidor vuelve a calcular la distancia entre
+     * el GPS de la foto y el punto de venta: la app no puede &quot;decir&quot; que está verificada.
+     */
+    @Transactional
+    public VisitaResponse registrar(VisitaRequest req) {
+        // Idempotencia: si la app reintenta la sincronización no se duplica
+<span class="fc" id="L53">        Optional&lt;Visita&gt; existente = repo.findByIdLocal(req.idLocal());</span>
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (existente.isPresent()) return VisitaResponse.from(existente.get(), false);</span>
+
+<span class="fc" id="L56">        Solicitud s = solicitudService.buscar(req.solicitudId());</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        if (s.getEstado() != EstadoSolicitud.ASIGNADA) {</span>
+<span class="fc" id="L58">            throw new ApiException(HttpStatus.CONFLICT, &quot;La solicitud no está pendiente de visita (estado &quot; + s.getEstado() + &quot;)&quot;);</span>
+        }
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (!req.operarioId().equals(s.getOperarioId())) {</span>
+<span class="fc" id="L61">            throw new ApiException(HttpStatus.FORBIDDEN, &quot;Esta solicitud está asignada a otro operario&quot;);</span>
+        }
+<span class="fc" id="L63">        LocalDateTime ahora = LocalDateTime.now();</span>
+<span class="fc" id="L64">        String errorFecha = verificacion.validarFechaCaptura(req.fechaCaptura(), ahora);</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (errorFecha != null) throw new ApiException(HttpStatus.BAD_REQUEST, errorFecha);</span>
+
+<span class="fc" id="L67">        PuntoVenta pv = s.getPuntoVenta();</span>
+<span class="fc" id="L68">        VerificacionService.Resultado r = verificacion.verificar(req.latitud(), req.longitud(),</span>
+<span class="fc" id="L69">                req.precisionMetros(), req.ubicacionSimulada(), pv.getLatitud(), pv.getLongitud(), pv.getRadioMetros());</span>
+
+<span class="fc" id="L71">        Visita v = new Visita();</span>
+<span class="fc" id="L72">        v.setIdLocal(req.idLocal());</span>
+<span class="fc" id="L73">        v.setSolicitud(s);</span>
+<span class="fc" id="L74">        v.setOperarioId(req.operarioId());</span>
+<span class="fc" id="L75">        v.setOperarioNombre(s.getOperarioNombre());</span>
+<span class="fc" id="L76">        v.setEstadoEquipo(req.estadoEquipo());</span>
+<span class="fc" id="L77">        v.setObservaciones(req.observaciones());</span>
+<span class="fc" id="L78">        v.setFotoBase64(req.fotoBase64());</span>
+<span class="fc" id="L79">        v.setLatitud(req.latitud());</span>
+<span class="fc" id="L80">        v.setLongitud(req.longitud());</span>
+<span class="fc" id="L81">        v.setPrecisionMetros(req.precisionMetros());</span>
+<span class="fc" id="L82">        v.setUbicacionSimulada(req.ubicacionSimulada());</span>
+<span class="fc" id="L83">        v.setFechaCaptura(req.fechaCaptura());</span>
+<span class="fc" id="L84">        v.setFechaRegistro(ahora);</span>
+<span class="fc" id="L85">        v.setTemperaturaAmbiente(req.temperaturaAmbiente());</span>
+<span class="fc" id="L86">        v.setDistanciaMetros(r.distanciaMetros());</span>
+<span class="fc" id="L87">        v.setUbicacionVerificada(r.verificada());</span>
+<span class="fc" id="L88">        v.setMotivoVerificacion(r.motivo());</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        v.setEstadoValidacion(r.verificada() ? EstadoValidacion.PENDIENTE : EstadoValidacion.SOSPECHOSA);</span>
+
+<span class="fc bfc" id="L91" title="All 2 branches covered.">        if (r.verificada()) {</span>
+<span class="fc" id="L92">            s.setEstado(EstadoSolicitud.COMPLETADA);</span>
+<span class="fc" id="L93">            solicitudService.guardar(s);</span>
+        }
+<span class="fc" id="L95">        return VisitaResponse.from(repo.save(v), false);</span>
+    }
+
+    /** El supervisor aprueba o rechaza. Al aprobar se actualiza el equipo. */
+    @Transactional
+    public VisitaResponse validar(Long id, ValidarRequest req) {
+<span class="fc" id="L101">        Visita v = buscar(id);</span>
+<span class="fc bfc" id="L102" title="All 4 branches covered.">        if (v.getEstadoValidacion() != EstadoValidacion.PENDIENTE &amp;&amp; v.getEstadoValidacion() != EstadoValidacion.SOSPECHOSA) {</span>
+<span class="fc" id="L103">            throw new ApiException(HttpStatus.CONFLICT, &quot;La visita ya fue revisada&quot;);</span>
+        }
+<span class="fc bfc" id="L105" title="All 4 branches covered.">        boolean sinComentario = req.comentario() == null || req.comentario().isBlank();</span>
+<span class="fc" id="L106">        Solicitud s = v.getSolicitud();</span>
+
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        if (req.aprobada()) {</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">            if (s.getEstado() == EstadoSolicitud.VALIDADA) {</span>
+<span class="fc" id="L110">                throw new ApiException(HttpStatus.CONFLICT, &quot;La solicitud ya fue cerrada con otra visita&quot;);</span>
+            }
+<span class="fc bfc" id="L112" title="All 4 branches covered.">            if (v.getEstadoValidacion() == EstadoValidacion.SOSPECHOSA &amp;&amp; sinComentario) {</span>
+<span class="fc" id="L113">                throw new ApiException(HttpStatus.BAD_REQUEST, &quot;Para aprobar una visita sospechosa debe justificar en el comentario&quot;);</span>
+            }
+<span class="fc" id="L115">            v.setEstadoValidacion(EstadoValidacion.VALIDADA);</span>
+<span class="fc" id="L116">            s.setEstado(EstadoSolicitud.VALIDADA);</span>
+<span class="fc" id="L117">            s.setFechaCierre(LocalDateTime.now());</span>
+<span class="fc" id="L118">            aplicarEfectoEnEquipo(s, v);</span>
+        } else {
+<span class="fc bfc" id="L120" title="All 2 branches covered.">            if (sinComentario) {</span>
+<span class="fc" id="L121">                throw new ApiException(HttpStatus.BAD_REQUEST, &quot;Indique el motivo del rechazo&quot;);</span>
+            }
+<span class="fc" id="L123">            v.setEstadoValidacion(EstadoValidacion.RECHAZADA);</span>
+            // Si esta visita era la que completó la solicitud, debe volver a realizarse
+<span class="pc bpc" id="L125" title="1 of 4 branches missed.">            if (s.getEstado() == EstadoSolicitud.COMPLETADA &amp;&amp; v.isUbicacionVerificada()) {</span>
+<span class="fc" id="L126">                s.setEstado(EstadoSolicitud.ASIGNADA);</span>
+            }
+        }
+<span class="fc" id="L129">        v.setComentarioSupervisor(req.comentario());</span>
+<span class="fc" id="L130">        v.setFechaValidacion(LocalDateTime.now());</span>
+<span class="fc" id="L131">        solicitudService.guardar(s);</span>
+<span class="fc" id="L132">        return VisitaResponse.from(repo.save(v), false);</span>
+    }
+
+    private void aplicarEfectoEnEquipo(Solicitud s, Visita v) {
+<span class="fc" id="L136">        Equipo e = s.getEquipo();</span>
+<span class="fc bfc" id="L137" title="All 2 branches covered.">        if (e == null) return;</span>
+<span class="pc bpc" id="L138" title="1 of 4 branches missed.">        switch (s.getTipo()) {</span>
+            case EQUIPO_NUEVO -&gt; {
+<span class="fc" id="L140">                e.setPuntoVenta(s.getPuntoVenta());</span>
+<span class="fc" id="L141">                e.setEstado(v.getEstadoEquipo());</span>
+<span class="fc" id="L142">            }</span>
+            case RETIRO -&gt; {
+<span class="fc" id="L144">                e.setPuntoVenta(null);</span>
+<span class="fc" id="L145">                e.setEstado(EstadoEquipo.RETIRADO);</span>
+<span class="fc" id="L146">            }</span>
+<span class="fc" id="L147">            case REPARACION, REVISION -&gt; e.setEstado(v.getEstadoEquipo());</span>
+        }
+<span class="fc" id="L149">        equipoService.guardar(e);</span>
+<span class="fc" id="L150">    }</span>
+
+    private Visita buscar(Long id) {
+<span class="fc" id="L153">        return repo.findById(id)</span>
+<span class="fc" id="L154">                .orElseThrow(() -&gt; new ApiException(HttpStatus.NOT_FOUND, &quot;Visita &quot; + id + &quot; no encontrada&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
