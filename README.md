@@ -166,7 +166,8 @@ En Android Studio: *Build > Generate Signed App Bundle / APK > APK*, elegir `key
 ## 7. Planificación y trabajo
 Proyecto desarrollado de forma individual por **Emilio Nuñez**: todos los commits del repositorio son de su autoría.
 - Historial de commits: https://github.com/EmNunnez/TacticalDEV_GrupoX/commits/main
-- Tablero GitHub Projects (Trello): https://github.com/users/EmNunnez/projects/1/views/1
+- Tablero Trello (planificación): https://trello.com/b/fnzyI3Ju/tacticaldev-visitas-eft-dsy1105
+- Issues del proyecto: https://github.com/EmNunnez/TacticalDEV_GrupoX/issues
 - Repositorio GitHub: https://github.com/EmNunnez/TacticalDEV_GrupoX
 
 ## Estructura del repositorio
